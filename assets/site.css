@@ -71,6 +71,8 @@ h1 { font-size: clamp(2.2rem, 9.4vw, 4.4rem); line-height: 1; letter-spacing: -0
 .reveal.in { opacity: 1; transform: none; }
 @media print { .reveal { opacity: 1; transform: none; transition: none; } .join-bar, .qr-card { display: none; } }
 main:focus { outline: none; }
+/* The same 3 px ring on every control, not only the email boxes and questions. */
+button.join:focus-visible, .lang:focus-visible, .brand:focus-visible, footer a:focus-visible, .faq details a:focus-visible, .consent a:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
 
 /* The phone join bar: slides up once the hero email box is gone, hides by either email box. Phones only. */
 .join-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--card); box-shadow: 0 -10px 28px rgba(32, 35, 31, 0.16); visibility: hidden; transform: translateY(110%); transition: transform 0.3s ease, visibility 0s 0.3s; }
@@ -84,7 +86,7 @@ html.bar-up { scroll-padding-bottom: 96px; }
 .qr-card img { width: 112px; height: 112px; border-radius: 8px; }
 .qr-card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
 .qr-card .qr-title { font-weight: 800; color: var(--text); font-size: 1rem; margin-bottom: 4px; }
-.qr-close { position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0; border-radius: 999px; background: none; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; }
+.qr-close { font-family: inherit; position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0; border-radius: 999px; background: none; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; }
 .qr-close:focus-visible { outline: 3px solid var(--link); }
 @media (max-width: 899px) { .qr-card { display: none; } }
 @media (min-width: 900px) { .join-bar { display: none; } }
@@ -137,7 +139,7 @@ button.join:disabled { cursor: default; }
 .band.dark > h2 { text-align: center; margin-bottom: 8px; }
 .band .screens-note { text-align: center; margin: 0 auto 32px; max-width: none; }
 @media (prefers-color-scheme: dark) { .band.dark { --band: #050606; } }
-.band h2 { font-size: clamp(1.7rem, 6.4vw, 2.6rem); line-height: 1.08; letter-spacing: -0.03em; margin: 0 0 10px; }
+.band h2 { overflow-wrap: break-word; font-size: clamp(1.7rem, 6.4vw, 2.6rem); line-height: 1.08; letter-spacing: -0.03em; margin: 0 0 10px; }
 .band h3 { font-size: 1.2rem; margin: 0 0 6px; letter-spacing: -0.015em; }
 .band p { margin: 0; }
 .band .intro { max-width: 36em; margin-bottom: 32px; font-size: 1.1rem; }
@@ -161,14 +163,15 @@ button.join:disabled { cursor: default; }
 @media (min-width: 900px) { .promise { grid-template-columns: 1fr auto; } }
 .promise p { max-width: 36em; font-size: 1.15rem; }
 .promise p + p { margin-top: 12px; }
-.promise-text { align-self: center; }
+.promise-text { align-self: center; min-width: 0; }
+.promise p, footer a { overflow-wrap: anywhere; }
 .gorilla.stand { justify-self: end; width: 120px; margin-top: 8px; }
 /* He only hops (no turning), and the band keeps room under his feet, so no part of him is ever cut off by the band's edge. */
 .gorilla.stand.play { animation: gorilla-hop 1.2s ease-in-out 2; }
 @keyframes gorilla-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-8px); } }
 .price-list { list-style: none; margin: 0; padding: 0; max-width: 760px; display: grid; gap: 6px; }
 .price-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; padding: 16px 20px; border-radius: 12px; background: var(--alt); }
-.price-list strong { white-space: nowrap; font-size: 1.2rem; font-family: var(--display); letter-spacing: -0.01em; }
+.price-list strong { overflow-wrap: anywhere; font-size: 1.2rem; font-family: var(--display); letter-spacing: -0.01em; }
 .price-list li.kilo { margin-top: 10px; padding: 28px 20px; border-radius: var(--radius); background: var(--accent); }
 .price-list li.kilo span, .price-list li.kilo strong { color: var(--on-accent); font-weight: 800; }
 .price-list li.kilo span { font-size: 1.1rem; }
