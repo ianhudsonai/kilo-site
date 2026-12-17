@@ -661,7 +661,7 @@ await check('the sitemap lists the public pages, robots points to it, and link p
   expect(!/Disallow:\s*\/\s*$/m.test(robots.text), 'robots.txt blocks the whole site');
   const sitemap = await get('/sitemap.xml');
   const listed = [...sitemap.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-  expect(sitemap.status === 200 && listed.includes(SITE + '/') && listed.includes(SITE + '/lista/privacidade/'), `sitemap lists ${listed}`);
+  expect(sitemap.status === 200 && listed.includes(SITE + '/') && listed.includes(SITE + '/privacidade/') && listed.includes(SITE + '/lista/privacidade/'), `sitemap lists ${listed}`);
   expect(sitemap.text.includes(`hreflang="en" href="${SITE}/?lang=en"`), 'sitemap has no English alternate');
   for (const page of [...Object.keys(SHORT_LINKS), 'lista', 'lista/sair']) {
     expect(!listed.some(url => url.startsWith(`${SITE}/${page}/`) && !url.includes('privacidade')), `sitemap lists /${page}/`);
@@ -670,7 +670,7 @@ await check('the sitemap lists the public pages, robots points to it, and link p
     // Google: never noindex and a canonical together.
     expect(!/rel="canonical"/.test(html), `/${page}/ has noindex and a canonical`);
   }
-  for (const page of ['', 'lista/privacidade/']) {
+  for (const page of ['', 'privacidade/', 'lista/privacidade/']) {
     expect(!/name="robots"/.test(fs.readFileSync(path.join(ROOT, page, 'index.html'), 'utf8')), `/${page} is in the sitemap but kept out of search`);
   }
   // Google: a canonical set by JavaScript must not change one in the HTML, so the HTML has none and site.js adds it.
@@ -1207,7 +1207,7 @@ await check('no sideways scroll on a small phone in light and dark mode, or on a
 // more than 2 fonts (the site uses the system font only), corner radii from one small set (cards 18, pieces inside them 12 or 8,
 // pills round), and every number drawn with tabular digits so nothing shifts when an amount changes.
 await check('every kind of page has 44 pt controls, one font, the site\'s corner radii and tabular digits', async () => {
-  const pages = ['/', '/alimentos/', '/alimentos/abacate-cru/', '/exercicios/', '/exercicios/abdominal-crunch/', '/comparar/fatsecret/', '/calculadora/', '/lista/sair/', '/lista/privacidade/'];
+  const pages = ['/', '/alimentos/', '/alimentos/abacate-cru/', '/exercicios/', '/exercicios/abdominal-crunch/', '/comparar/fatsecret/', '/calculadora/', '/lista/sair/', '/lista/privacidade/', '/privacidade/'];
   const problems = [];
   for (const colorScheme of ['light']) {
     const v = await visitor({ viewport: { width: 375, height: 667 }, colorScheme });
@@ -1312,6 +1312,49 @@ await check('the reading pages have a join button in the header, 44 px touch tar
     expect((await v.page.locator('section.group li:visible').count()) === rows, `${url} clearing the search does not bring every row back`);
   }
   await v.close();
+});
+
+await check('the app privacy policy page (/privacidade/) has PT-BR and EN disclosures, 44 px links, light and dark mode, and is linked from the main page and sitemap', async () => {
+  const file = path.join(ROOT, 'privacidade/index.html');
+  expect(fs.existsSync(file), 'privacidade/index.html is missing');
+  const html = fs.readFileSync(file, 'utf8');
+  expect(html.includes(`<link rel="canonical" href="${SITE}/privacidade/">`) && !/name="robots"/.test(html), '/privacidade/ lacks canonical or sets robots');
+  const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
+  expect(sitemap.includes(`<loc>${SITE}/privacidade/</loc>`), 'sitemap.xml does not list /privacidade/');
+  const main = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  expect(main.includes('href="/privacidade/"'), 'index.html does not link to /privacidade/');
+  for (const colorScheme of ['light', 'dark']) {
+    const v = await visitor({ colorScheme, viewport: { width: 360, height: 740 } });
+    const res = await v.page.goto(base + '/privacidade/');
+    expect(res && res.status() === 200, `/privacidade/ returned HTTP ${res && res.status()}`);
+    const wide = await v.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(wide <= 0, `/privacidade/ (${colorScheme}) scrolls sideways by ${wide}px`);
+    const bg = await v.page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(colorScheme === 'dark' ? bg === 'rgb(23, 26, 25)' : bg === 'rgb(245, 244, 238)', `${colorScheme} background ${bg}`);
+    const ptText = await v.page.locator('#pt-br').innerText();
+    const enText = await v.page.locator('#en').innerText();
+    for (const needle of ['Política de Privacidade do Kilo', '17 de outubro de 2026', 'sexo, data de nascimento e altura', 'app Saúde', 'EAS Update', 'se a última atualização fez o aplicativo travar, uma breve mensagem técnica de erro', 'Excluir conta', 'contato@kiloapp.com.br']) {
+      expect(ptText.includes(needle), `PT-BR policy missing "${needle}"`);
+    }
+    expect(!ptText.includes('Apple Health'), 'PT-BR policy mentions "Apple Health" instead of "app Saúde"');
+    for (const needle of ['Kilo Privacy Policy', '17 October 2026', 'sex, date of birth and height', 'Apple Health', 'EAS Update', 'if the last update made the app crash, a short technical error message', 'Delete account', 'contato@kiloapp.com.br']) {
+      expect(enText.includes(needle), `EN policy missing "${needle}"`);
+    }
+    const tooSmall = await v.page.evaluate(() => [...document.querySelectorAll('a')].filter(a => a.getBoundingClientRect().height < 43.5).map(a => `${a.textContent.trim().slice(0, 30)} ${Math.round(a.getBoundingClientRect().height)}px`));
+    expect(tooSmall.length === 0, `/privacidade/ has links under 44 px: ${tooSmall.join(', ')}`);
+    expect(v.leaks.length === 0, `requests left the site: ${v.leaks.join(', ')}`);
+    await v.close();
+  }
+  // Main page footer links to /privacidade/ in Portuguese and /privacidade/?lang=en in English, while keeping /lista/privacidade/.
+  const f = await visitor();
+  await f.page.goto(base + '/');
+  const appLink = f.page.locator('footer a[data-app-privacy]');
+  expect((await appLink.getAttribute('href')) === '/privacidade/' && (await appLink.innerText()).trim() === 'Privacidade do app', 'PT footer app privacy link');
+  expect((await f.page.locator('footer a[data-privacy]').getAttribute('href')) === '/lista/privacidade/', 'PT footer waitlist privacy link');
+  await f.page.getByRole('button', { name: 'English' }).click();
+  expect((await appLink.getAttribute('href')) === '/privacidade/?lang=en' && (await appLink.innerText()).trim() === 'App privacy', 'EN footer app privacy link');
+  expect((await f.page.locator('footer a[data-privacy]').getAttribute('href')) === '/lista/privacidade/?lang=en', 'EN footer waitlist privacy link');
+  await f.close();
 });
 
 await check('the leave and privacy pages still load', async () => {

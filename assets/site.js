@@ -17,7 +17,7 @@
       sending: 'Enviando…',
       consent: 'Só vamos mandar e-mail sobre o lançamento do Kilo. Você pode sair da lista quando quiser.',
       privacy: 'Privacidade',
-      privacyFooter: 'Privacidade do site e da lista', foodsFooter: 'Calorias dos alimentos', exercisesFooter: 'Como fazer os exercícios', calcFooter: 'Calculadora de calorias',
+      appPrivacyFooter: 'Privacidade do app', privacyFooter: 'Privacidade do site e da lista', foodsFooter: 'Calorias dos alimentos', exercisesFooter: 'Como fazer os exercícios', calcFooter: 'Calculadora de calorias',
       doneTitle: 'Pronto!',
       placeTitle: 'Você é o nº\u00a0{n} da fila',
       doneText: 'Você vai ser um dos primeiros a saber quando o Kilo chegar.',
@@ -98,7 +98,7 @@
       sending: 'Sending…',
       consent: 'We will only email you about the Kilo launch. You can leave the list at any time.',
       privacy: 'Privacy',
-      privacyFooter: 'Site and waitlist privacy', foodsFooter: 'Food calories (in Portuguese)', exercisesFooter: 'Exercise how-tos (in Portuguese)', calcFooter: 'Calorie calculator',
+      appPrivacyFooter: 'App privacy', privacyFooter: 'Site and waitlist privacy', foodsFooter: 'Food calories (in Portuguese)', exercisesFooter: 'Exercise how-tos (in Portuguese)', calcFooter: 'Calorie calculator',
       doneTitle: 'Done!',
       placeTitle: 'You\'re number\u00a0{n} in line',
       doneText: 'You will be one of the first to know when Kilo arrives.',
@@ -243,6 +243,7 @@
     each('[data-t-alt]', function (el) { el.alt = t[el.getAttribute('data-t-alt')]; });
     each('[data-t-aria]', function (el) { el.setAttribute('aria-label', t[el.getAttribute('data-t-aria')]); });
     each('[data-privacy]', function (el) { el.href = '/lista/privacidade/' + (lang === 'en' ? '?lang=en' : ''); });
+    each('[data-app-privacy]', function (el) { el.href = '/privacidade/' + (lang === 'en' ? '?lang=en' : ''); });
     renderPlace(t);
     describe(t);
     toggle.textContent = t.toggle;
