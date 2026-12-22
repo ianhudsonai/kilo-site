@@ -10,7 +10,7 @@
 <title>Kilo: o app de treino e dieta que aprende com você</title>
 <meta name="description" content="O Kilo sugere a carga da próxima série e, toda semana, um ajuste na sua meta pelo seu progresso real. Treino e dieta no mesmo app, grátis e sem anúncios. Em breve no iPhone: entre na lista de espera.">
 <meta name="referrer" content="no-referrer">
-<!-- No canonical here: site.js adds it (/ or /?lang=en). Google asks that JavaScript never change one already in the HTML. -->
+<link rel="canonical" href="https://kiloapp.com.br/">
 <link rel="alternate" hreflang="pt-BR" href="https://kiloapp.com.br/">
 <link rel="alternate" hreflang="en" href="https://kiloapp.com.br/?lang=en">
 <link rel="alternate" hreflang="x-default" href="https://kiloapp.com.br/">
@@ -27,9 +27,9 @@
 <meta property="og:locale" content="pt_BR">
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<!-- What Google reads about the site and the questions. The FAQ answers must stay word for word the visible ones (site.js swaps
-     in the English ones on ?lang=en; tests/check.mjs compares both). App details (MobileApplication) wait for the App Store listing:
-     Google reports an app without real ratings as an error, and ratings are never made up. -->
+<!-- Structured data for search engines and AI assistants (WebSite, SoftwareApplication pre-launch, and FAQPage).
+     The FAQ answers must stay word for word the visible ones (site.js updates them on ?lang=en; tests/check.mjs verifies both).
+     Never add aggregateRating or review fields before real App Store ratings exist. -->
 <script type="application/ld+json" id="ld">
 {
  "@context": "https://schema.org",
@@ -44,6 +44,41 @@
     "pt-BR",
     "en"
    ]
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://kiloapp.com.br/#app",
+   "name": "Kilo",
+   "applicationCategory": "HealthApplication",
+   "applicationSubCategory": "Fitness & Nutrition",
+   "operatingSystem": "iOS 16.4+",
+   "softwareVersion": "1.0.0",
+   "url": "https://kiloapp.com.br/",
+   "inLanguage": [
+    "pt-BR",
+    "en"
+   ],
+   "description": "O Kilo sugere a carga da próxima série e, toda semana, um ajuste na sua meta pelo seu progresso real. Treino de musculação, Tabela TACO (4ª ed.) e busca de alimentos offline no mesmo app para iPhone, grátis e sem anúncios.",
+   "featureList": [
+    "Sugestão de carga para a próxima série pelo histórico de treino",
+    "Registro de carga, repetições e RIR (repetições em reserva)",
+    "Tabela TACO (4ª edição, NEPA–UNICAMP) e alimentos dos EUA com busca sem internet",
+    "Leitor de código de barras para alimentos embalados",
+    "Check-in semanal com gasto diário aprendido e tendência de peso",
+    "Timer de descanso na Tela Bloqueada e na Dynamic Island",
+    "Modo convidado sem cadastro, sem anúncios e sem rastreamento"
+   ],
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "BRL",
+    "availability": "https://schema.org/PreOrder",
+    "url": "https://kiloapp.com.br/"
+   },
+   "author": {
+    "@type": "Person",
+    "name": "Ian Hudson Vieira"
+   }
   },
   {
    "@type": "FAQPage",
@@ -71,7 +106,7 @@
      "name": "Tem para Android?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Primeiro no iPhone. O Android vem depois: entre na lista e avisamos."
+      "text": "Primeiro no iPhone. O Android vem depois: escolha Android na lista de espera e avisamos."
      }
     },
     {
@@ -122,6 +157,14 @@
           <form class="join-form" method="post" action="#" novalidate>
             <label for="email-top" data-t="emailLabel">Seu e-mail</label>
             <input type="email" id="email-top" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" required placeholder="voce@exemplo.com" data-t-placeholder="placeholder" aria-describedby="status-top">
+            <fieldset class="platform-field">
+              <legend class="sr-only" data-t="platformLegend">Qual é o seu celular?</legend>
+              <div class="platform-group">
+                <label class="platform-opt"><input type="radio" name="platform" value="ios" checked><span class="platform-dot" aria-hidden="true"></span><span>iPhone (iOS)</span></label>
+                <label class="platform-opt"><input type="radio" name="platform" value="android"><span class="platform-dot" aria-hidden="true"></span><span>Android</span></label>
+              </div>
+              <p class="platform-note" data-platform-note>Um único e-mail quando o Kilo abrir na App Store. Sem spam.</p>
+            </fieldset>
             <div class="trap" aria-hidden="true"><label for="kx-check-top">Não preencha</label><input type="text" id="kx-check-top" tabindex="-1" autocomplete="off"></div>
             <button type="submit" class="join" data-t="button">Entrar na lista de espera</button>
             <p class="status" id="status-top" role="status" aria-live="polite"></p>
@@ -131,12 +174,12 @@
             <h2 data-t="doneTitle">Pronto!</h2>
             <p data-t="doneText">Você vai ser um dos primeiros a saber quando o Kilo chegar.</p>
             <p class="small" data-t="doneLeave">Para sair da lista, use o link no e-mail de lançamento ou escreva para contato@kiloapp.com.br.</p>
-            <img class="gorilla cheer" src="/assets/img/gorila.webp" width="204" height="360" alt="O gorila do Kilo comemorando com você" data-t-alt="gorillaCheerAlt" loading="lazy">
+            <img class="gorilla cheer" src="/assets/img/gorila.webp" width="204" height="360" alt="O gorila do Kilo sorrindo para você" data-t-alt="gorillaCheerAlt" loading="lazy">
           </div>
         </div>
       </div>
       <div class="phone-stage">
-        <img class="gorilla wave" src="/assets/img/gorila.webp" width="204" height="360" alt="O gorila do Kilo dando oi" data-t-alt="gorillaWaveAlt">
+        <img class="gorilla wave" src="/assets/img/gorila.webp" width="204" height="360" alt="O gorila do Kilo, o mascote do app" data-t-alt="gorillaWaveAlt">
         <div class="phone-3d" data-turn="/assets/phone/turn">
           <img class="phone-still" src="/assets/phone/treino.webp" width="628" height="1348" alt="Tela de treino do Kilo: o supino da última vez, 3 séries de 60 kg, e o botão Aceitar sugestão" data-t-alt="phoneAlt">
         </div>
@@ -149,7 +192,7 @@
           <h2 id="aprende-title" data-t="learnTitle">O Kilo aprende com você</h2>
           <p class="intro" data-t="learnIntro">O Kilo usa o que você registra para sugerir. Você sempre decide se aceita.</p>
         </div>
-        <img class="gorilla notes" src="/assets/img/gorila.webp" width="204" height="360" alt="O gorila do Kilo de olho no seu progresso" data-t-alt="gorillaNotesAlt" loading="lazy">
+        <img class="gorilla notes" src="/assets/img/gorila.webp" width="204" height="360" alt="O gorila do Kilo, de braços ao lado do corpo" data-t-alt="gorillaNotesAlt" loading="lazy">
       </div>
       <ol class="learn">
         <li><h3 data-t="learn1Title">A carga da próxima série</h3><p data-t="learn1Text">O Kilo olha seus últimos treinos e sugere a carga de cada série de hoje. Toque em “Aceitar sugestão” e as séries já vêm preenchidas.</p></li>
@@ -235,7 +278,7 @@
       <div class="faq">
         <details><summary data-t="faq1Q">É grátis?</summary><p data-t="faq1A">Sim. O Kilo é grátis e não tem anúncios.</p></details>
         <details><summary data-t="faq2Q">Quando lança?</summary><p data-t="faq2A">Ainda não temos data. Estamos terminando o app. Entre na lista e avisamos por e-mail quando ele chegar ao iPhone.</p></details>
-        <details><summary data-t="faq3Q">Tem para Android?</summary><p data-t="faq3A">Primeiro no iPhone. O Android vem depois: entre na lista e avisamos.</p></details>
+        <details><summary data-t="faq3Q">Tem para Android?</summary><p data-t="faq3A">Primeiro no iPhone. O Android vem depois: escolha Android na lista de espera e avisamos.</p></details>
         <details><summary data-t="faq4Q">Preciso criar conta?</summary><p data-t="faq4A">Não. Você pode começar como convidado, sem cadastro.</p></details>
         <details><summary data-t="faq5Q">Funciona sem internet?</summary><p data-t="faq5A">A busca de alimentos, sim: a tabela TACO e os alimentos dos EUA ficam dentro do app.</p></details>
         <details><summary data-t="faq6Q">O que vocês fazem com meus dados?</summary><p data-t="faq6A">No app, nada de anúncios, análise de uso ou rastreamento, e o Kilo só lê do app Saúde. Neste site, contamos as visitas sem cookies e sem saber quem é você. Na lista de espera, usamos seu e-mail só para avisar do lançamento. Os detalhes estão na página de privacidade.</p><a href="/lista/privacidade/" data-privacy data-t="privacyFooter">Privacidade do site e da lista</a></details>
@@ -246,12 +289,20 @@
       <div class="closing-text">
         <h2 id="closing-title" data-t="closingTitle">Seja um dos primeiros a usar o Kilo.</h2>
         <p data-t="closingText">Avisamos por e-mail quando ele chegar ao iPhone. Um e-mail só, sem spam.</p>
-        <img class="gorilla nudge" src="/assets/img/gorila.webp" width="204" height="360" alt="O gorila do Kilo convidando você para entrar na lista" data-t-alt="gorillaPointAlt" loading="lazy">
+        <img class="gorilla nudge" src="/assets/img/gorila.webp" width="204" height="360" alt="O gorila do Kilo, de pé e sorrindo" data-t-alt="gorillaPointAlt" loading="lazy">
       </div>
       <div class="join-box" data-join>
         <form class="join-form" method="post" action="#" novalidate>
           <label for="email-end" data-t="emailLabel">Seu e-mail</label>
           <input type="email" id="email-end" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" required placeholder="voce@exemplo.com" data-t-placeholder="placeholder" aria-describedby="status-end">
+          <fieldset class="platform-field">
+            <legend class="sr-only" data-t="platformLegend">Qual é o seu celular?</legend>
+            <div class="platform-group">
+              <label class="platform-opt"><input type="radio" name="platform" value="ios" checked><span class="platform-dot" aria-hidden="true"></span><span>iPhone (iOS)</span></label>
+              <label class="platform-opt"><input type="radio" name="platform" value="android"><span class="platform-dot" aria-hidden="true"></span><span>Android</span></label>
+            </div>
+            <p class="platform-note" data-platform-note>Um único e-mail quando o Kilo abrir na App Store. Sem spam.</p>
+          </fieldset>
           <div class="trap" aria-hidden="true"><label for="kx-check-end">Não preencha</label><input type="text" id="kx-check-end" tabindex="-1" autocomplete="off"></div>
           <button type="submit" class="join" data-t="button">Entrar na lista de espera</button>
           <p class="status" id="status-end" role="status" aria-live="polite"></p>
@@ -261,7 +312,7 @@
           <h2 data-t="doneTitle">Pronto!</h2>
           <p data-t="doneText">Você vai ser um dos primeiros a saber quando o Kilo chegar.</p>
           <p class="small" data-t="doneLeave">Para sair da lista, use o link no e-mail de lançamento ou escreva para contato@kiloapp.com.br.</p>
-          <img class="gorilla cheer" src="/assets/img/gorila.webp" width="204" height="360" alt="O gorila do Kilo comemorando com você" data-t-alt="gorillaCheerAlt" loading="lazy">
+          <img class="gorilla cheer" src="/assets/img/gorila.webp" width="204" height="360" alt="O gorila do Kilo sorrindo para você" data-t-alt="gorillaCheerAlt" loading="lazy">
         </div>
       </div>
     </section>

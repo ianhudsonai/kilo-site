@@ -140,14 +140,34 @@ await check('both boxes show the recorded consent wording and button label, in P
   }
 });
 
-await check('joining from the hero box sends the email, no tag and Portuguese, and says Pronto', async () => {
+await check('joining from the hero box sends the email, default iOS platform tag and Portuguese, and says Pronto', async () => {
   const v = await visitor();
   await v.page.goto(base + '/');
   await join(v.page, 'ana@exemplo.com');
   await v.page.getByText('Pronto!').first().waitFor({ timeout: 4000 });
   expect(v.sent.length === 1, `expected one join call, saw ${v.sent.length}`);
   const body = v.sent[0];
-  expect(body.p_email === 'ana@exemplo.com' && body.p_origem === null && body.p_lang === 'pt' && body.p_website === '', `sent ${JSON.stringify(body)}`);
+  expect(Object.keys(body).sort().join(',') === 'p_email,p_lang,p_origem,p_website', `unexpected RPC keys: ${Object.keys(body).join(',')}`);
+  expect(body.p_email === 'ana@exemplo.com' && body.p_origem === 'ios' && body.p_lang === 'pt' && body.p_website === '', `sent ${JSON.stringify(body)}`);
+  await v.close();
+});
+
+await check('picking Android updates the single-email note, syncs both forms and sends an android-tagged origem', async () => {
+  const v = await visitor();
+  await v.page.goto(base + '/?origem=ig-treino');
+  const firstForm = v.page.locator('form.join-form').first();
+  const secondForm = v.page.locator('form.join-form').nth(1);
+  expect((await firstForm.locator('[data-platform-note]').innerText()).trim() === 'Um único e-mail quando o Kilo abrir na App Store. Sem spam.', 'default iOS note mismatch');
+  await firstForm.locator('label.platform-opt', { hasText: 'Android' }).click();
+  expect((await firstForm.locator('[data-platform-note]').innerText()).trim() === 'O Android vem depois. Um único e-mail quando chegar, sem spam.', 'Android note mismatch');
+  expect(await secondForm.locator('input[name="platform"][value="android"]').isChecked(), 'closing form did not sync Android selection');
+  await v.page.getByRole('button', { name: 'English' }).click();
+  expect((await firstForm.locator('[data-platform-note]').innerText()).trim() === 'Android comes later. One single email when it arrives, no spam.', 'English Android note mismatch');
+  await v.page.getByRole('button', { name: 'Português' }).click();
+  await join(v.page, 'carlos@exemplo.com');
+  await v.page.getByText('Pronto!').first().waitFor({ timeout: 4000 });
+  expect(v.sent.length === 1 && v.sent[0].p_origem === 'ig-treino-android', `sent ${JSON.stringify(v.sent[0])}`);
+  expect(/^[a-z0-9][a-z0-9-]{0,39}$/.test(v.sent[0].p_origem), `invalid p_origem format: ${v.sent[0].p_origem}`);
   await v.close();
 });
 
@@ -190,7 +210,7 @@ await check('joining from the closing box works the same way and hides both form
   await v.page.goto(base + '/?origem=ig-treino');
   await join(v.page, 'bia@exemplo.com', 1);
   await v.page.getByText('Pronto!').first().waitFor({ timeout: 4000 });
-  expect(v.sent[0]?.p_origem === 'ig-treino', `sent ${JSON.stringify(v.sent[0])}`);
+  expect(v.sent[0]?.p_origem === 'ig-treino-ios', `sent ${JSON.stringify(v.sent[0])}`);
   expect((await v.page.locator('form.join-form:visible').count()) === 0, 'a form is still showing after joining');
   await v.close();
 });
@@ -224,7 +244,7 @@ await check('each short link opens the main page with its tag, and a join carrie
       .catch(() => { throw new Error(`/${link} ended at ${v.page.url()}`); });
     await join(v.page, 'ana@exemplo.com');
     await v.page.getByText('Pronto!').first().waitFor({ timeout: 4000 });
-    expect(v.sent[0]?.p_origem === tag, `/${link} joined with tag ${v.sent[0]?.p_origem}`);
+    expect(v.sent[0]?.p_origem === `${tag}-ios`, `/${link} joined with tag ${v.sent[0]?.p_origem}`);
     await v.close();
   }
   return '7 links';
@@ -309,7 +329,7 @@ await check('six extras, the privacy promise and the six-question FAQ are on the
   const answer = android.locator('p');
   expect(!(await answer.isVisible()), 'answers should start closed');
   await android.locator('summary').click();
-  expect((await answer.innerText()).trim() === 'Primeiro no iPhone. O Android vem depois: entre na lista e avisamos.', `Android answer reads "${await answer.innerText()}"`);
+  expect((await answer.innerText()).trim() === 'Primeiro no iPhone. O Android vem depois: escolha Android na lista de espera e avisamos.', `Android answer reads "${await answer.innerText()}"`);
   await v.close();
 });
 
@@ -671,10 +691,10 @@ await check('the sitemap lists the public pages, robots points to it, and link p
     expect(!/rel="canonical"/.test(html), `/${page}/ has noindex and a canonical`);
   }
   for (const page of ['', 'privacidade/', 'lista/privacidade/']) {
-    expect(!/name="robots"/.test(fs.readFileSync(path.join(ROOT, page, 'index.html'), 'utf8')), `/${page} is in the sitemap but kept out of search`);
+    const html = fs.readFileSync(path.join(ROOT, page, 'index.html'), 'utf8');
+    expect(!/name="robots"/.test(html), `/${page} is in the sitemap but kept out of search`);
+    expect(html.includes(`<link rel="canonical" href="${SITE}/${page}">`), `/${page} lacks static canonical`);
   }
-  // Google: a canonical set by JavaScript must not change one in the HTML, so the HTML has none and site.js adds it.
-  expect(!/rel="canonical"/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')), 'the main page HTML has its own canonical');
 });
 
 await check('the app and FAQ details for Google match the visible page, in both languages', async () => {
@@ -687,10 +707,11 @@ await check('the app and FAQ details for Google match the visible page, in both 
     }));
     const nodes = data.flatMap(d => d['@graph'] || [d]);
     const byType = type => nodes.find(n => n['@type'] === type);
-    const site = byType('WebSite'), page = byType('FAQPage');
-    expect(site && site.name === 'Kilo' && site.url === SITE + '/' && site.description === (lang === 'en' ? TEXT.en : TEXT.pt).docDescription, `${lang}: site details ${JSON.stringify(site)}`);
-    // App details wait for the App Store listing: Google flags an app without real ratings as an error.
-    expect(!byType('MobileApplication') && !byType('SoftwareApplication') && !JSON.stringify(data).includes('aggregateRating'), `${lang}: app details before launch`);
+    const site = byType('WebSite'), app = byType('SoftwareApplication'), page = byType('FAQPage');
+    const t = lang === 'en' ? TEXT.en : TEXT.pt;
+    expect(site && site.name === 'Kilo' && site.url === SITE + '/' && site.description === t.docDescription, `${lang}: site details ${JSON.stringify(site)}`);
+    expect(app && app.name === 'Kilo' && app.applicationCategory === 'HealthApplication' && /iOS/.test(app.operatingSystem) && app.offers?.price === '0' && app.offers?.priceCurrency === 'BRL' && app.offers?.availability === 'https://schema.org/PreOrder' && app.description === t.appDescription && Array.isArray(app.featureList) && app.featureList.length >= 5, `${lang}: app details ${JSON.stringify(app)}`);
+    expect(!JSON.stringify(data).includes('aggregateRating') && !JSON.stringify(data).includes('"review"'), `${lang}: fake ratings or reviews in JSON-LD`);
     expect(page && page.mainEntity.length === faq.length, `${lang}: FAQ details have ${page && page.mainEntity.length} questions, page has ${faq.length}`);
     page.mainEntity.forEach((q, i) => {
       expect(q['@type'] === 'Question' && q.name === faq[i][0] && q.acceptedAnswer.text === faq[i][1], `${lang}: question ${i + 1} differs from the page`);
@@ -778,7 +799,7 @@ await check('a food page reads well on a phone in light and dark mode, and its b
       await v.page.waitForURL(base + '/?origem=seo-food');
       await join(v.page, 'ana@exemplo.com');
       await v.page.getByText('Pronto!').first().waitFor({ timeout: 4000 });
-      expect(v.sent.length === 1 && v.sent[0].p_origem === 'seo-food', `join sent ${JSON.stringify(v.sent)}`);
+      expect(v.sent.length === 1 && v.sent[0].p_origem === 'seo-food-ios', `join sent ${JSON.stringify(v.sent)}`);
     }
     expect(v.leaks.length === 0, `requests left the site: ${v.leaks.join(', ')}`);
     await v.close();
@@ -871,7 +892,7 @@ await check('an exercise page reads well on a phone in light and dark mode, and 
       await v.page.waitForURL(base + '/?origem=seo-exercise');
       await join(v.page, 'ana@exemplo.com');
       await v.page.getByText('Pronto!').first().waitFor({ timeout: 4000 });
-      expect(v.sent.length === 1 && v.sent[0].p_origem === 'seo-exercise', `join sent ${JSON.stringify(v.sent)}`);
+      expect(v.sent.length === 1 && v.sent[0].p_origem === 'seo-exercise-ios', `join sent ${JSON.stringify(v.sent)}`);
     }
     expect(v.leaks.length === 0, `requests left the site: ${v.leaks.join(', ')}`);
     await v.close();
@@ -1017,7 +1038,7 @@ await check('the calculator speaks Portuguese and English, with its own address 
   expect(v.page.url() === base + '/calculadora/?lang=en', `address ${v.page.url()}`);
   await v.close();
   const html = fs.readFileSync(path.join(ROOT, 'calculadora/index.html'), 'utf8');
-  expect(!/rel="canonical"/.test(html) && html.includes(`hreflang="en" href="${SITE}/calculadora/?lang=en"`), 'calculator HTML canonical or language links');
+  expect(html.includes(`<link rel="canonical" href="${SITE}/calculadora/">`) && html.includes(`hreflang="en" href="${SITE}/calculadora/?lang=en"`), 'calculator HTML canonical or language links');
   const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
   expect(sitemap.includes(`<loc>${SITE}/calculadora/</loc>`) && sitemap.includes(`<loc>${SITE}/calculadora/?lang=en</loc>`), 'sitemap lacks the calculator');
   expect(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').includes('href="/calculadora/"'), 'the main page does not link to the calculator');

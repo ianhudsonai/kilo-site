@@ -13,6 +13,9 @@
       phoneAlt: 'Tela de treino do Kilo: o supino da última vez, 3 séries de 60 kg, e o botão Aceitar sugestão',
       emailLabel: 'Seu e-mail',
       placeholder: 'voce@exemplo.com',
+      platformLegend: 'Qual é o seu celular?',
+      platformNoteIos: 'Um único e-mail quando o Kilo abrir na App Store. Sem spam.',
+      platformNoteAndroid: 'O Android vem depois. Um único e-mail quando chegar, sem spam.',
       button: 'Entrar na lista de espera',
       sending: 'Enviando…',
       consent: 'Só vamos mandar e-mail sobre o lançamento do Kilo. Você pode sair da lista quando quiser.',
@@ -65,14 +68,24 @@
       faqTitle: 'Perguntas frequentes',
       faq1Q: 'É grátis?', faq1A: 'Sim. O Kilo é grátis e não tem anúncios.',
       faq2Q: 'Quando lança?', faq2A: 'Ainda não temos data. Estamos terminando o app. Entre na lista e avisamos por e-mail quando ele chegar ao iPhone.',
-      faq3Q: 'Tem para Android?', faq3A: 'Primeiro no iPhone. O Android vem depois: entre na lista e avisamos.',
+      faq3Q: 'Tem para Android?', faq3A: 'Primeiro no iPhone. O Android vem depois: escolha Android na lista de espera e avisamos.',
       faq4Q: 'Preciso criar conta?', faq4A: 'Não. Você pode começar como convidado, sem cadastro.',
       faq5Q: 'Funciona sem internet?', faq5A: 'A busca de alimentos, sim: a tabela TACO e os alimentos dos EUA ficam dentro do app.',
       faq6Q: 'O que vocês fazem com meus dados?', faq6A: 'No app, nada de anúncios, análise de uso ou rastreamento, e o Kilo só lê do app Saúde. Neste site, contamos as visitas sem cookies e sem saber quem é você. Na lista de espera, usamos seu e-mail só para avisar do lançamento. Os detalhes estão na página de privacidade.',
-      gorillaWaveAlt: 'O gorila do Kilo dando oi',
-      gorillaNotesAlt: 'O gorila do Kilo de olho no seu progresso',
-      gorillaPointAlt: 'O gorila do Kilo convidando você para entrar na lista',
-      gorillaCheerAlt: 'O gorila do Kilo comemorando com você',
+      appDescription: 'O Kilo sugere a carga da próxima série e, toda semana, um ajuste na sua meta pelo seu progresso real. Treino de musculação, Tabela TACO (4ª ed.) e busca de alimentos offline no mesmo app para iPhone, grátis e sem anúncios.',
+      appFeatures: [
+        'Sugestão de carga para a próxima série pelo histórico de treino',
+        'Registro de carga, repetições e RIR (repetições em reserva)',
+        'Tabela TACO (4ª edição, NEPA–UNICAMP) e alimentos dos EUA com busca sem internet',
+        'Leitor de código de barras para alimentos embalados',
+        'Check-in semanal com gasto diário aprendido e tendência de peso',
+        'Timer de descanso na Tela Bloqueada e na Dynamic Island',
+        'Modo convidado sem cadastro, sem anúncios e sem rastreamento'
+      ],
+      gorillaWaveAlt: 'O gorila do Kilo, o mascote do app',
+      gorillaNotesAlt: 'O gorila do Kilo, de braços ao lado do corpo',
+      gorillaPointAlt: 'O gorila do Kilo, de pé e sorrindo',
+      gorillaCheerAlt: 'O gorila do Kilo sorrindo para você',
       joinBar: 'Entrar na lista',
       close: 'Fechar',
       qrAlt: 'Código QR que abre o site do Kilo no celular',
@@ -94,6 +107,9 @@
       phoneAlt: 'Kilo workout screen: last time\'s bench press, 3 sets of 60 kg, and the Aceitar sugestão (Accept suggestion) button',
       emailLabel: 'Your email',
       placeholder: 'you@example.com',
+      platformLegend: 'Which phone do you use?',
+      platformNoteIos: 'One single email when Kilo opens on the App Store. No spam.',
+      platformNoteAndroid: 'Android comes later. One single email when it arrives, no spam.',
       button: 'Join the waitlist',
       sending: 'Sending…',
       consent: 'We will only email you about the Kilo launch. You can leave the list at any time.',
@@ -146,14 +162,24 @@
       faqTitle: 'Common questions',
       faq1Q: 'Is it free?', faq1A: 'Yes. Kilo is free and has no ads.',
       faq2Q: 'When does it launch?', faq2A: 'There is no date yet. We are finishing the app. Join the list and we will email you when it arrives on iPhone.',
-      faq3Q: 'Is it on Android?', faq3A: 'iPhone first. Android comes later: join the list and we will let you know.',
+      faq3Q: 'Is it on Android?', faq3A: 'iPhone first. Android comes later: pick Android on the waitlist and we will let you know.',
       faq4Q: 'Do I need an account?', faq4A: 'No. You can start as a guest, without signing up.',
       faq5Q: 'Does it work offline?', faq5A: 'Food search does: the Brazilian and US food tables are inside the app.',
       faq6Q: 'What do you do with my data?', faq6A: 'In the app, no ads, no analytics and no tracking, and Kilo only reads from Apple Health. On this site, we count visits without cookies and without knowing who you are. On the waitlist, we use your email only to tell you about the launch. The details are on the privacy page.',
-      gorillaWaveAlt: 'The Kilo gorilla saying hi',
-      gorillaNotesAlt: 'The Kilo gorilla keeping an eye on your progress',
-      gorillaPointAlt: 'The Kilo gorilla inviting you to join the list',
-      gorillaCheerAlt: 'The Kilo gorilla celebrating with you',
+      appDescription: 'Kilo suggests the weight for your next set and, every week, a change to your target based on your real progress. Strength workouts, Brazilian TACO (4th ed.) and US food tables with offline search in one iPhone app, free with no ads.',
+      appFeatures: [
+        'Next-set weight suggestion based on your workout history',
+        'Weight, reps and RIR (reps in reserve) logging on every set',
+        'Built-in Brazilian TACO (4th ed.) and US food tables with offline search',
+        'Barcode scanner for packaged foods',
+        'Weekly check-in with learned daily burn and weight trend',
+        'Rest timer on the Lock Screen and Dynamic Island',
+        'Guest mode with no sign-up, no ads and no tracking'
+      ],
+      gorillaWaveAlt: 'The Kilo gorilla, the app mascot',
+      gorillaNotesAlt: 'The Kilo gorilla, arms at his sides',
+      gorillaPointAlt: 'The Kilo gorilla, standing and smiling',
+      gorillaCheerAlt: 'The Kilo gorilla smiling at you',
       joinBar: 'Join the waitlist',
       close: 'Close',
       qrAlt: 'QR code that opens the Kilo site on your phone',
@@ -222,6 +248,7 @@
     } catch (e) { /* never in the way */ }
   }
   var lang = params.get('lang') === 'en' ? 'en' : 'pt';
+  var platform = 'ios';
   var boxes = Array.prototype.slice.call(document.querySelectorAll('[data-join]'));
   var toggle = document.getElementById('lang-toggle');
   var sendingBox = null;
@@ -231,6 +258,23 @@
   var watch = 'IntersectionObserver' in window;
 
   function each(selector, fn) { Array.prototype.forEach.call(document.querySelectorAll(selector), fn); }
+
+  // Combines any campaign/SEO source tag with the chosen phone OS while staying within join_waitlist's 40-char ^[a-z0-9][a-z0-9-]{0,39}$ constraint.
+  function buildOrigem(base, chosenPlatform) {
+    var p = chosenPlatform === 'android' ? 'android' : 'ios';
+    var clean = (base || '').trim().toLowerCase();
+    if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(clean)) return p;
+    clean = clean.replace(/-+(ios|android)$/, '');
+    var maxBase = 40 - 1 - p.length;
+    clean = clean.slice(0, maxBase).replace(/-+$/, '');
+    return clean ? clean + '-' + p : p;
+  }
+
+  function renderPlatform(t) {
+    var note = platform === 'android' ? t.platformNoteAndroid : t.platformNoteIos;
+    each('input[name="platform"]', function (el) { el.checked = el.value === platform; });
+    each('[data-platform-note]', function (el) { el.textContent = note; });
+  }
 
   function apply() {
     var t = TEXT[lang];
@@ -244,6 +288,7 @@
     each('[data-t-aria]', function (el) { el.setAttribute('aria-label', t[el.getAttribute('data-t-aria')]); });
     each('[data-privacy]', function (el) { el.href = '/lista/privacidade/' + (lang === 'en' ? '?lang=en' : ''); });
     each('[data-app-privacy]', function (el) { el.href = '/privacidade/' + (lang === 'en' ? '?lang=en' : ''); });
+    renderPlatform(t);
     renderPlace(t);
     describe(t);
     toggle.textContent = t.toggle;
@@ -280,6 +325,12 @@
       var data = JSON.parse(ld.textContent);
       data['@graph'].forEach(function (node) {
         if (node['@type'] === 'WebSite') node.description = t.docDescription;
+        if (node['@type'] === 'SoftwareApplication') {
+          node.url = here;
+          node.description = t.appDescription;
+          node.featureList = t.appFeatures;
+          if (node.offers) node.offers.url = here;
+        }
         if (node['@type'] !== 'FAQPage') return;
         node.inLanguage = document.documentElement.lang;
         node.mainEntity.forEach(function (q, i) { q.name = t['faq' + (i + 1) + 'Q']; q.acceptedAnswer.text = t['faq' + (i + 1) + 'A']; });
@@ -329,6 +380,13 @@
     var email = box.querySelector('input[type=email]');
     var button = box.querySelector('button.join');
     var where = box === boxes[0] ? 'topo' : 'fim';
+    Array.prototype.forEach.call(form.querySelectorAll('input[name="platform"]'), function (radio) {
+      radio.addEventListener('change', function () {
+        if (!radio.checked) return;
+        platform = radio.value === 'android' ? 'android' : 'ios';
+        renderPlatform(TEXT[lang]);
+      });
+    });
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       count('entrar-na-lista', { lugar: where });
@@ -337,6 +395,9 @@
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value) || value.length > 254) { showError(box, 'invalid'); email.focus(); return; }
       var config = window.KILO_WAITLIST || {};
       if (!config.url || !config.key) { showError(box, 'failed'); return; }
+      var checked = form.querySelector('input[name="platform"]:checked');
+      var chosen = checked && checked.value === 'android' ? 'android' : 'ios';
+      platform = chosen;
       sendingBox = box;
       button.disabled = true;
       button.textContent = TEXT[lang].sending;
@@ -344,7 +405,7 @@
       fetch(config.url + '/rest/v1/rpc/join_waitlist', {
         method: 'POST',
         headers: { 'content-type': 'application/json', apikey: config.key },
-        body: JSON.stringify({ p_email: value, p_origem: origem, p_lang: lang, p_website: box.querySelector('.trap input').value })
+        body: JSON.stringify({ p_email: value, p_origem: buildOrigem(origem, chosen), p_lang: lang, p_website: box.querySelector('.trap input').value })
       }).then(function (response) {
         return response.json().catch(function () { return {}; }).then(function (body) { return { ok: response.ok, body: body }; });
       }).then(function (result) {
