@@ -78,6 +78,7 @@ const joinCard = ({ title, lead, tag }) => `  <section class="join-card" aria-la
 
 const footer = (note = 'O Kilo é uma ferramenta de registro e não substitui orientação médica ou de um nutricionista.') => `  <footer>
     <a href="/">Página inicial do Kilo</a>
+    <a href="/ferramentas/">Ferramentas de academia</a>
     <a href="/${FOODS}/">Calorias dos alimentos</a>
     <a href="/${EXERCISES}/">Como fazer os exercícios</a>
     <a href="/calculadora/">Calculadora de calorias</a>
@@ -306,10 +307,137 @@ writeFolder(FOODS, [['', foodIndex()], ...foods.map(food => [food.slug, foodPage
 writeFolder(EXERCISES, [['', exerciseIndex()], ...exercises.map(exercise => [exercise.pageSlug, exercisePage(exercise)])]);
 fs.writeFileSync(ADDRESSES, '{\n' + Object.entries(addresses).map(([slug, page]) => `  ${JSON.stringify(slug)}: ${JSON.stringify(page)}`).join(',\n') + '\n}\n');
 
+// ---- Curated TACO staples for /ferramentas/montador-taco/ ----
+// Every nutrition value is exported verbatim from data/taco.json (TACO 4a ed., NEPA-UNICAMP).
+const STAPLE_SPECS = [
+  // Proteínas (aves, bovinos, suínos, peixes, ovos)
+  { id: 410, group: 'proteinas', label: 'Peito de frango grelhado (sem pele)', defaultG: 150, pair: 409, state: 'cozido' },
+  { id: 409, group: 'proteinas', label: 'Peito de frango cru (sem pele)', defaultG: 150, pair: 410, state: 'cru' },
+  { id: 408, group: 'proteinas', label: 'Peito de frango cozido (sem pele)', defaultG: 150, pair: 409, state: 'cozido' },
+  { id: 413, group: 'proteinas', label: 'Sobrecoxa de frango assada (sem pele)', defaultG: 150, pair: 414, state: 'cozido' },
+  { id: 414, group: 'proteinas', label: 'Sobrecoxa de frango crua (sem pele)', defaultG: 150, pair: 413, state: 'cru' },
+  { id: 398, group: 'proteinas', label: 'Coxa de frango cozida (sem pele)', defaultG: 150, pair: 399, state: 'cozido' },
+  { id: 399, group: 'proteinas', label: 'Coxa de frango crua (sem pele)', defaultG: 150, pair: 398, state: 'cru' },
+  { id: 377, group: 'proteinas', label: 'Patinho bovino grelhado (sem gordura)', defaultG: 150, pair: 376, state: 'cozido' },
+  { id: 376, group: 'proteinas', label: 'Patinho bovino cru (sem gordura)', defaultG: 150, pair: 377, state: 'cru' },
+  { id: 326, group: 'proteinas', label: 'Acém bovino moído cozido', defaultG: 150, pair: 327, state: 'cozido' },
+  { id: 327, group: 'proteinas', label: 'Acém bovino moído cru', defaultG: 150, pair: 326, state: 'cru' },
+  { id: 346, group: 'proteinas', label: 'Contra-filé grelhado (sem gordura)', defaultG: 150, pair: 345, state: 'cozido' },
+  { id: 345, group: 'proteinas', label: 'Contra-filé cru (sem gordura)', defaultG: 150, pair: 346, state: 'cru' },
+  { id: 351, group: 'proteinas', label: 'Coxão mole cozido (sem gordura)', defaultG: 150, pair: 352, state: 'cozido' },
+  { id: 370, group: 'proteinas', label: 'Miolo de alcatra grelhado (sem gordura)', defaultG: 150, pair: 369, state: 'cozido' },
+  { id: 371, group: 'proteinas', label: 'Músculo bovino cozido (sem gordura)', defaultG: 150, pair: 372, state: 'cozido' },
+  { id: 432, group: 'proteinas', label: 'Lombo suíno assado', defaultG: 150, pair: 433, state: 'cozido' },
+  { id: 433, group: 'proteinas', label: 'Lombo suíno cru', defaultG: 150, pair: 432, state: 'cru' },
+  { id: 301, group: 'proteinas', label: 'Filé de merluza assado', defaultG: 150, pair: 302, state: 'cozido' },
+  { id: 302, group: 'proteinas', label: 'Filé de merluza cru', defaultG: 150, pair: 301, state: 'cru' },
+  { id: 317, group: 'proteinas', label: 'Salmão grelhado (sem pele)', defaultG: 150, pair: 316, state: 'cozido' },
+  { id: 316, group: 'proteinas', label: 'Salmão cru (sem pele)', defaultG: 150, pair: 317, state: 'cru' },
+  { id: 277, group: 'proteinas', label: 'Atum em conserva (em óleo)', defaultG: 100 },
+  { id: 318, group: 'proteinas', label: 'Sardinha assada', defaultG: 100 },
+  { id: 488, group: 'proteinas', label: 'Ovo de galinha cozido', defaultG: 100, pair: 490, state: 'cozido' },
+  { id: 490, group: 'proteinas', label: 'Ovo de galinha frito', defaultG: 100, pair: 488, state: 'frito' },
+  { id: 486, group: 'proteinas', label: 'Clara de ovo cozida', defaultG: 100 },
+  // Carboidratos
+  { id: 3, group: 'carbos', label: 'Arroz branco cozido (tipo 1)', defaultG: 200, pair: 4, state: 'cozido' },
+  { id: 4, group: 'carbos', label: 'Arroz branco cru (tipo 1)', defaultG: 100, pair: 3, state: 'cru' },
+  { id: 1, group: 'carbos', label: 'Arroz integral cozido', defaultG: 200, pair: 2, state: 'cozido' },
+  { id: 2, group: 'carbos', label: 'Arroz integral cru', defaultG: 100, pair: 1, state: 'cru' },
+  { id: 88, group: 'carbos', label: 'Batata doce cozida', defaultG: 200, pair: 89, state: 'cozido' },
+  { id: 89, group: 'carbos', label: 'Batata doce crua', defaultG: 150, pair: 88, state: 'cru' },
+  { id: 91, group: 'carbos', label: 'Batata inglesa cozida', defaultG: 200, pair: 92, state: 'cozido' },
+  { id: 92, group: 'carbos', label: 'Batata inglesa crua', defaultG: 150, pair: 91, state: 'cru' },
+  { id: 129, group: 'carbos', label: 'Mandioca cozida', defaultG: 150, pair: 130, state: 'cozido' },
+  { id: 130, group: 'carbos', label: 'Mandioca crua', defaultG: 150, pair: 129, state: 'cru' },
+  { id: 7, group: 'carbos', label: 'Aveia em flocos crua', defaultG: 50 },
+  { id: 40, group: 'carbos', label: 'Macarrão de trigo cru', defaultG: 100 },
+  { id: 53, group: 'carbos', label: 'Pão francês', defaultG: 50 },
+  { id: 52, group: 'carbos', label: 'Pão de forma integral', defaultG: 50 },
+  { id: 533, group: 'carbos', label: 'Cuscuz de milho cozido', defaultG: 150 },
+  { id: 551, group: 'carbos', label: 'Tapioca com manteiga', defaultG: 100 },
+  // Feijões e leguminosas
+  { id: 561, group: 'feijoes', label: 'Feijão carioca cozido', defaultG: 100, pair: 562, state: 'cozido' },
+  { id: 562, group: 'feijoes', label: 'Feijão carioca cru', defaultG: 50, pair: 561, state: 'cru' },
+  { id: 567, group: 'feijoes', label: 'Feijão preto cozido', defaultG: 100, pair: 568, state: 'cozido' },
+  { id: 568, group: 'feijoes', label: 'Feijão preto cru', defaultG: 50, pair: 567, state: 'cru' },
+  { id: 577, group: 'feijoes', label: 'Lentilha cozida', defaultG: 100, pair: 578, state: 'cozido' },
+  { id: 578, group: 'feijoes', label: 'Lentilha crua', defaultG: 50, pair: 577, state: 'cru' },
+  // Frutas e vegetais
+  { id: 182, group: 'frutas', label: 'Banana prata crua', defaultG: 100 },
+  { id: 179, group: 'frutas', label: 'Banana nanica crua', defaultG: 100 },
+  { id: 222, group: 'frutas', label: 'Maçã Fuji com casca', defaultG: 130 },
+  { id: 226, group: 'frutas', label: 'Mamão Papaia cru', defaultG: 150 },
+  { id: 239, group: 'frutas', label: 'Morango cru', defaultG: 100 },
+  { id: 163, group: 'frutas', label: 'Abacate cru', defaultG: 100 },
+  { id: 100, group: 'frutas', label: 'Brócolis cozido', defaultG: 100 },
+  { id: 78, group: 'frutas', label: 'Alface crespa crua', defaultG: 50 },
+  { id: 157, group: 'frutas', label: 'Tomate cru com semente', defaultG: 80 },
+  // Laticínios e gorduras
+  { id: 449, group: 'laticinios', label: 'Iogurte natural desnatado', defaultG: 170 },
+  { id: 448, group: 'laticinios', label: 'Iogurte natural integral', defaultG: 170 },
+  { id: 456, group: 'laticinios', label: 'Leite de vaca desnatado em pó', defaultG: 30 },
+  { id: 461, group: 'laticinios', label: 'Queijo minas frescal', defaultG: 50 },
+  { id: 469, group: 'laticinios', label: 'Queijo ricota', defaultG: 50 },
+  { id: 463, group: 'laticinios', label: 'Queijo mozarela', defaultG: 30 },
+  { id: 468, group: 'laticinios', label: 'Requeijão cremoso', defaultG: 30 },
+  { id: 260, group: 'laticinios', label: 'Azeite de oliva extra virgem', defaultG: 10 },
+  { id: 261, group: 'laticinios', label: 'Manteiga com sal', defaultG: 10 },
+  { id: 557, group: 'laticinios', label: 'Amendoim cru', defaultG: 30 },
+  { id: 588, group: 'laticinios', label: 'Castanha-de-caju torrada', defaultG: 30 },
+];
+const RAW_COOKED_PAIRS = [
+  { key: 'frango-peito', title: 'Peito de frango (sem pele)', rawId: 409, cookedId: 410, cookedVerb: 'grelhado', basis: 'protein', note: 'Perde água na grelha: 100 g grelhados concentram quase 49% mais proteína que 100 g crus.' },
+  { key: 'arroz-branco', title: 'Arroz branco (tipo 1)', rawId: 4, cookedId: 3, cookedVerb: 'cozido', basis: 'kcal', note: 'Absorve água ao cozinhar: 100 g crus rendem cerca de 280 g cozidos com as mesmas calorias.' },
+  { key: 'arroz-integral', title: 'Arroz integral', rawId: 2, cookedId: 1, cookedVerb: 'cozido', basis: 'kcal', note: 'Quase triplica de peso na panela: registrar arroz cozido como cru quase triplica as calorias.' },
+  { key: 'feijao-carioca', title: 'Feijão carioca', rawId: 562, cookedId: 561, cookedVerb: 'cozido', basis: 'kcal', note: 'De molho e cozido com caldo, 100 g crus rendem mais de 400 g cozidos na TACO.' },
+  { key: 'patinho', title: 'Patinho bovino (sem gordura)', rawId: 376, cookedId: 377, cookedVerb: 'grelhado', basis: 'protein', note: 'Encolhe ao grelhar: 100 g grelhados concentram 35,9 g de proteína contra 21,7 g crus.' },
+  { key: 'acem-moido', title: 'Acém bovino moído', rawId: 327, cookedId: 326, cookedVerb: 'cozido', basis: 'protein', note: 'Perde líquido na panela e fica mais denso por 100 g depois de pronto.' },
+  { key: 'batata-doce', title: 'Batata doce', rawId: 89, cookedId: 88, cookedVerb: 'cozida', basis: 'kcal', note: 'Absorve água no cozimento em água: 100 g cozidas têm menos carboidrato que 100 g cruas.' },
+  { key: 'merluza', title: 'Filé de merluza', rawId: 302, cookedId: 301, cookedVerb: 'assado', basis: 'protein', note: 'Peixe magro perde bastante água no forno: 100 g assados sobem de 16,6 g para 26,6 g de proteína.' },
+];
+const foodById = new Map(foods.map(f => [f.id, f]));
+const staples = STAPLE_SPECS.map(spec => {
+  const f = foodById.get(spec.id);
+  if (!f) throw new Error(`TACO staple id ${spec.id} missing from data/taco.json`);
+  return {
+    id: f.id,
+    label: spec.label,
+    tacoName: unmarked(f.name),
+    group: spec.group,
+    kcal: f.kcal,
+    protein: f.protein,
+    carbs: f.carbs,
+    fat: f.fat,
+    defaultG: spec.defaultG,
+    pair: spec.pair ?? null,
+    state: spec.state ?? null,
+    url: f.url,
+  };
+});
+const pairs = RAW_COOKED_PAIRS.map(p => {
+  const raw = foodById.get(p.rawId), cooked = foodById.get(p.cookedId);
+  if (!raw || !cooked) throw new Error(`TACO raw/cooked pair ${p.key} missing id`);
+  return {
+    key: p.key,
+    title: p.title,
+    cookedVerb: p.cookedVerb,
+    basis: p.basis,
+    note: p.note,
+    raw: { id: raw.id, name: unmarked(raw.name), kcal: raw.kcal, protein: raw.protein, carbs: raw.carbs, fat: raw.fat, url: raw.url },
+    cooked: { id: cooked.id, name: unmarked(cooked.name), kcal: cooked.kcal, protein: cooked.protein, carbs: cooked.carbs, fat: cooked.fat, url: cooked.url },
+  };
+});
+fs.writeFileSync(
+  path.join(ROOT, 'assets/taco-staples.js'),
+  `// Generated by tools/build-pages.mjs verbatim from data/taco.json (${CREDIT}).\nwindow.KILO_TACO_CREDIT = ${JSON.stringify(CREDIT)};\nwindow.KILO_TACO_STAPLES = ${JSON.stringify(staples)};\nwindow.KILO_TACO_PAIRS = ${JSON.stringify(pairs)};\n`
+);
+
+const FERRAMENTAS_URLS = ['/ferramentas/montador-taco/', '/ferramentas/1rm-rir-anilhas/', '/ferramentas/imposto-dois-apps/'];
+
 // Each folder's part of the sitemap sits between two marker comments; everything else in it is hand-written.
 const sitemapFile = path.join(ROOT, 'sitemap.xml');
 let sitemap = fs.readFileSync(sitemapFile, 'utf8');
-for (const [dir, urls] of [[FOODS, foods.map(f => f.url)], [EXERCISES, exercises.map(e => e.url)]]) {
+for (const [dir, urls] of [['ferramentas', FERRAMENTAS_URLS], [FOODS, foods.map(f => f.url)], [EXERCISES, exercises.map(e => e.url)]]) {
   const START = `  <!-- ${dir}: written by tools/build-pages.mjs -->`, END = `  <!-- /${dir} -->`;
   const marks = [sitemap.split(START).length - 1, sitemap.split(END).length - 1];
   if (marks.join() !== '0,0' && marks.join() !== '1,1') throw new Error(`sitemap.xml has ${marks[0]} start and ${marks[1]} end markers for /${dir}/; fix it by hand`);
@@ -319,4 +447,4 @@ for (const [dir, urls] of [[FOODS, foods.map(f => f.url)], [EXERCISES, exercises
     : sitemap.replace('</urlset>', block + '\n</urlset>');
 }
 fs.writeFileSync(sitemapFile, sitemap);
-console.log(`wrote /${FOODS}/ with ${foods.length} food pages and /${EXERCISES}/ with ${exercises.length} exercise pages; sitemap updated`);
+console.log(`wrote /${FOODS}/ with ${foods.length} food pages, /${EXERCISES}/ with ${exercises.length} exercise pages, ${staples.length} TACO staples; sitemap updated`);

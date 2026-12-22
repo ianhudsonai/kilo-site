@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<meta name="color-scheme" content="light dark">
+<title>Montador de Prato TACO + Cru e Cozido · Kilo</title>
+<meta name="description" content="Monte seu prato com valores reais da Tabela TACO (4ª ed. NEPA–UNICAMP), converta peso cru e cozido sem errar macros e copie o resumo para o WhatsApp.">
+<link rel="canonical" href="https://kiloapp.com.br/ferramentas/montador-taco/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kilo">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://kiloapp.com.br/ferramentas/montador-taco/">
+<meta property="og:title" content="Montador de Prato TACO + Cru e Cozido · Kilo">
+<meta property="og:description" content="Monte seu prato com valores reais da Tabela TACO (4ª ed. NEPA–UNICAMP), converta peso cru e cozido sem errar macros e copie o resumo para o WhatsApp.">
+<meta property="og:image" content="https://kiloapp.com.br/assets/img/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="O app de treino e dieta que aprende com você: o Kilo no iPhone, ao lado do gorila do Kilo">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Montador de Prato Tabela TACO + Conversor Cru e Cozido — Kilo",
+  "url": "https://kiloapp.com.br/ferramentas/montador-taco/",
+  "description": "Calculadora interativa de refeições com valores oficiais da Tabela TACO (4ª ed., NEPA–UNICAMP), sliders de gramas, conversor cru e cozido e resumo pronto para copiar.",
+  "applicationCategory": "HealthApplication",
+  "operatingSystem": "All",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "BRL"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "Ian Hudson Vieira"
+  }
+}
+</script>
+<link rel="stylesheet" href="/assets/pages.css">
+<link rel="stylesheet" href="/assets/ferramentas.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true">K</span>Kilo</a>
+    <a class="head-cta" href="/?origem=seo-taco-prato">Entrar na lista</a>
+  </header>
+  <nav class="crumbs" aria-label="Você está em">
+    <ol>
+      <li><a href="/">Kilo</a></li>
+      <li><a href="/ferramentas/">Ferramentas</a></li>
+      <li><span aria-current="page">Montador de prato TACO</span></li>
+    </ol>
+  </nav>
+  <main>
+    <h1>Montador de prato TACO + cru ↔ cozido</h1>
+    <p class="sub">Combine alimentos reais do dia a dia brasileiro com números oficiais da Tabela TACO (4ª edição, NEPA–UNICAMP). Ajuste os gramas, evite o erro clássico de cru vs. cozido e copie o resumo com um toque.</p>
+
+    <noscript><p class="facts">Esta ferramenta precisa de JavaScript ligado no navegador para somar calorias e macros em tempo real.</p></noscript>
+
+    <!-- Live Macro Summary -->
+    <section class="panel macro-hero" aria-labelledby="resumo-title">
+      <div class="regua-bar" aria-hidden="true"></div>
+      <div class="macro-top">
+        <div>
+          <h2 id="resumo-title">Total do prato</h2>
+          <p class="kcal"><strong id="total-kcal">0</strong> <span>kcal · <span id="total-grams">0 g</span> no prato</span></p>
+        </div>
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="copy-plate">Copiar resumo do prato</button>
+          <span class="copy-feedback" id="copy-status" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="macro-bar" role="img" id="macro-bar" aria-label="Divisão calórica de proteína, carboidrato e gordura">
+        <span class="seg-p" id="bar-p" style="width:33%"></span>
+        <span class="seg-c" id="bar-c" style="width:34%"></span>
+        <span class="seg-f" id="bar-f" style="width:33%"></span>
+      </div>
+
+      <div class="macro-cards">
+        <div class="macro-stat">
+          <p class="label"><span class="macro-dot p" aria-hidden="true"></span>Proteína</p>
+          <p class="val" id="total-p">0,0 g</p>
+          <p class="pct" id="pct-p">0% das kcal</p>
+        </div>
+        <div class="macro-stat">
+          <p class="label"><span class="macro-dot c" aria-hidden="true"></span>Carboidrato</p>
+          <p class="val" id="total-c">0,0 g</p>
+          <p class="pct" id="pct-c">0% das kcal</p>
+        </div>
+        <div class="macro-stat">
+          <p class="label"><span class="macro-dot f" aria-hidden="true"></span>Gordura</p>
+          <p class="val" id="total-f">0,0 g</p>
+          <p class="pct" id="pct-f">0% das kcal</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Current Plate -->
+    <section class="panel" aria-labelledby="prato-title">
+      <div class="panel-head">
+        <h2 id="prato-title">Alimentos no seu prato</h2>
+        <div class="chip-row" style="margin:0">
+          <button type="button" class="chip" data-preset="almoco">Almoço clássico</button>
+          <button type="button" class="chip" data-preset="cafe">Café reforçado</button>
+          <button type="button" class="chip" data-preset="postreino">Pós-treino</button>
+          <button type="button" class="chip" id="clear-plate">Limpar</button>
+        </div>
+      </div>
+      <ul class="plate-list" id="plate-list" aria-live="polite"></ul>
+    </section>
+
+    <!-- TACO Staple Search & Picker -->
+    <section class="panel" aria-labelledby="picker-title">
+      <h2 id="picker-title">Adicionar alimento da Tabela TACO</h2>
+      <p class="panel-lead">Os <span id="staple-count">69</span> alimentos mais comuns da dieta brasileira, com valores por 100 g direto da TACO 4ª ed.</p>
+      <div class="field" style="margin-bottom:12px">
+        <label for="food-search">Buscar alimento (ex.: frango, arroz, patinho, ovo, aveia)</label>
+        <input type="search" id="food-search" placeholder="Digite para filtrar…" autocomplete="off">
+      </div>
+      <div class="chip-row" role="group" aria-label="Filtrar por categoria" id="cat-chips">
+        <button type="button" class="chip" data-cat="todos" aria-pressed="true">Todos</button>
+        <button type="button" class="chip" data-cat="proteinas" aria-pressed="false">Proteínas</button>
+        <button type="button" class="chip" data-cat="carbos" aria-pressed="false">Carbos</button>
+        <button type="button" class="chip" data-cat="feijoes" aria-pressed="false">Feijões</button>
+        <button type="button" class="chip" data-cat="frutas" aria-pressed="false">Frutas e legumes</button>
+        <button type="button" class="chip" data-cat="laticinios" aria-pressed="false">Laticínios e gorduras</button>
+      </div>
+      <ul class="picker-list" id="picker-list"></ul>
+      <p class="hint" style="margin:12px 0 0">Quer consultar todos os 591 alimentos da tabela? Veja a <a href="/alimentos/">Tabela TACO completa</a>.</p>
+    </section>
+
+    <!-- Raw <-> Cooked Converter -->
+    <section class="converter-box" aria-labelledby="conv-title">
+      <div class="regua-bar" aria-hidden="true"></div>
+      <h2 id="conv-title">Conversor cru ↔ cozido (evite erros de 2× nos macros)</h2>
+      <p class="panel-lead">100 g de peito de frango cru não têm a mesma proteína de 100 g grelhados — e 100 g de arroz cru não são iguais a 100 g cozidos. Veja a equivalência exata pela Tabela TACO:</p>
+      <div class="field-grid">
+        <div class="field">
+          <label for="conv-food">Alimento</label>
+          <select id="conv-food"></select>
+        </div>
+        <div class="field">
+          <label for="conv-grams">Peso na balança (g)</label>
+          <input type="number" id="conv-grams" value="100" min="10" max="2000" step="5" inputmode="numeric">
+        </div>
+      </div>
+      <div class="seg" role="group" aria-label="Direção da conversão" style="margin-bottom:14px">
+        <button type="button" class="seg-btn" id="dir-raw-to-cooked" aria-pressed="true">Pesei cru → quanto dá pronto?</button>
+        <button type="button" class="seg-btn" id="dir-cooked-to-raw" aria-pressed="false">Pesei pronto → quanto era cru?</button>
+      </div>
+      <div class="converter-compare" id="conv-output"></div>
+      <p class="conv-note" id="conv-explain"></p>
+    </section>
+
+    <p class="source">Fonte oficial: <a href="https://www.nepa.unicamp.br/arquivo/uploads/taco-4-edicao-ampliada-e-revisada/taco_4_edicao_ampliada_e_revisada/">Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição revisada e ampliada. NEPA–UNICAMP, Campinas, 2011</a>. Valores por 100 g da parte comestível. A conta é feita no seu aparelho e nada é enviado.</p>
+
+    <section class="join-card" aria-labelledby="join-title">
+      <img class="join-gorilla" src="/assets/img/gorila.webp" width="204" height="360" alt="" loading="lazy" decoding="async">
+      <h2 id="join-title">Salve seus pratos da Tabela TACO sem internet no Kilo</h2>
+      <p>No app, todos os 591 alimentos da Tabela TACO já vêm salvos no celular. Suas refeições habituais aparecem primeiro para registrar com um toque — mesmo sem sinal na academia.</p>
+      <a class="cta" href="/?origem=seo-taco-prato">Entrar na lista de espera</a>
+      <p class="small">Grátis, sem anúncios. Primeiro no iPhone.</p>
+    </section>
+
+    <section class="more" aria-labelledby="next-tools">
+      <h2 id="next-tools">Outras ferramentas grátis</h2>
+      <ul class="list">
+        <li><a href="/ferramentas/1rm-rir-anilhas/"><b>Calculadora de 1RM, RIR e Mapa de Anilhas</b><span>Treino</span></a></li>
+        <li><a href="/ferramentas/imposto-dois-apps/"><b>Calculadora “Imposto dos 2 Apps”</b><span>Economia</span></a></li>
+        <li><a href="/calculadora/"><b>Calculadora de calorias e macros diários</b><span>Meta diária</span></a></li>
+      </ul>
+    </section>
+  </main>
+  <footer>
+    <a href="/">Página inicial do Kilo</a>
+    <a href="/ferramentas/">Ferramentas de academia</a>
+    <a href="/alimentos/">Calorias dos alimentos</a>
+    <a href="/exercicios/">Como fazer os exercícios</a>
+    <a href="/calculadora/">Calculadora de calorias</a>
+    <a href="mailto:contato@kiloapp.com.br">contato@kiloapp.com.br</a>
+    <p class="note">Ferramenta educacional de consulta nutricional. Não prescreve dietas e não substitui o acompanhamento de um nutricionista (CRN) ou médico.</p>
+  </footer>
+</div>
+<script src="/assets/taco-staples.js"></script>
+<script src="/assets/tool-taco-plate.js"></script>
+</body>
+</html>

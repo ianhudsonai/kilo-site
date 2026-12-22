@@ -1228,7 +1228,7 @@ await check('no sideways scroll on a small phone in light and dark mode, or on a
 // more than 2 fonts (the site uses the system font only), corner radii from one small set (cards 18, pieces inside them 12 or 8,
 // pills round), and every number drawn with tabular digits so nothing shifts when an amount changes.
 await check('every kind of page has 44 pt controls, one font, the site\'s corner radii and tabular digits', async () => {
-  const pages = ['/', '/alimentos/', '/alimentos/abacate-cru/', '/exercicios/', '/exercicios/abdominal-crunch/', '/comparar/fatsecret/', '/calculadora/', '/lista/sair/', '/lista/privacidade/', '/privacidade/'];
+  const pages = ['/', '/alimentos/', '/alimentos/abacate-cru/', '/exercicios/', '/exercicios/abdominal-crunch/', '/comparar/fatsecret/', '/calculadora/', '/ferramentas/', '/ferramentas/montador-taco/', '/ferramentas/1rm-rir-anilhas/', '/ferramentas/imposto-dois-apps/', '/lista/sair/', '/lista/privacidade/', '/privacidade/'];
   const problems = [];
   for (const colorScheme of ['light']) {
     const v = await visitor({ viewport: { width: 375, height: 667 }, colorScheme });
@@ -1376,6 +1376,133 @@ await check('the app privacy policy page (/privacidade/) has PT-BR and EN disclo
   expect((await appLink.getAttribute('href')) === '/privacidade/?lang=en' && (await appLink.innerText()).trim() === 'App privacy', 'EN footer app privacy link');
   expect((await f.page.locator('footer a[data-privacy]').getAttribute('href')) === '/lista/privacidade/?lang=en', 'EN footer waitlist privacy link');
   await f.close();
+});
+
+await check('the /ferramentas/ hub and 3 tools have static canonicals, WebApplication JSON-LD without fake ratings, sitemap entries and footer links', async () => {
+  const routes = [
+    ['/ferramentas/', 'seo-tools'],
+    ['/ferramentas/montador-taco/', 'seo-taco-prato'],
+    ['/ferramentas/1rm-rir-anilhas/', 'seo-1rm'],
+    ['/ferramentas/imposto-dois-apps/', 'seo-imposto'],
+  ];
+  const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
+  const main = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  expect(main.includes('href="/ferramentas/"'), 'index.html does not link to /ferramentas/');
+  const titles = new Set(), descriptions = new Set();
+  for (const [url, tag] of routes) {
+    const file = path.join(ROOT, url, 'index.html');
+    expect(fs.existsSync(file), `${url} index.html missing`);
+    const html = fs.readFileSync(file, 'utf8');
+    expect(html.includes(`<link rel="canonical" href="${SITE}${url}">`), `${url} missing static canonical`);
+    expect(!/name="robots"/.test(html), `${url} sets robots meta`);
+    expect(sitemap.includes(`<loc>${SITE}${url}</loc>`), `sitemap.xml missing ${url}`);
+    expect(html.includes(`href="/?origem=${tag}"`), `${url} missing waitlist tag ${tag}`);
+    const title = html.match(/<title>([^<]+)<\/title>/)?.[1] || '';
+    const desc = html.match(/<meta name="description" content="([^"]+)">/)?.[1] || '';
+    expect(title.length > 0 && title.length <= 60 && !titles.has(title), `${url} title invalid: ${title}`);
+    expect(desc.length > 0 && desc.length <= 160 && !descriptions.has(desc), `${url} description invalid: ${desc}`);
+    titles.add(title); descriptions.add(desc);
+    const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    expect(ldMatch, `${url} missing JSON-LD`);
+    const ld = JSON.parse(ldMatch[1]);
+    expect(ld['@type'] === 'WebApplication' && ld.url === SITE + url && ld.offers?.price === '0' && ld.offers?.priceCurrency === 'BRL', `${url} WebApplication JSON-LD invalid`);
+    expect(!ldMatch[1].includes('aggregateRating') && !ldMatch[1].includes('"review"'), `${url} has fake rating/review in JSON-LD`);
+  }
+  return '4 routes';
+});
+
+await check('Montador de Prato TACO uses verbatim TACO data, updates macros, converts raw/cooked and copies cleanly', async () => {
+  const byId = new Map(TACO.foods.map(f => [f.id, f]));
+  for (const colorScheme of ['light', 'dark']) {
+    const v = await visitor({ colorScheme, viewport: { width: 390, height: 844 } });
+    const errors = [];
+    v.page.on('pageerror', e => errors.push(e.message));
+    v.page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    await v.page.goto(base + '/ferramentas/montador-taco/');
+    const wide = await v.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(wide <= 0, `montador-taco (${colorScheme}) scrolls sideways by ${wide}px`);
+    if (colorScheme === 'light') {
+      const staples = await v.page.evaluate(() => window.KILO_TACO_STAPLES);
+      expect(staples.length >= 40, `expected >=40 TACO staples, got ${staples.length}`);
+      for (const s of staples) {
+        const ref = byId.get(s.id);
+        expect(ref && s.kcal === ref.kcal && s.protein === ref.protein && s.carbs === ref.carbs && s.fat === ref.fat, `TACO mismatch for id ${s.id}`);
+      }
+      const beforeKcal = Number((await v.page.locator('#total-kcal').textContent()).replace(/\./g, ''));
+      await v.page.locator('#food-search').fill('banana prata');
+      await v.page.locator('.picker-add').first().click();
+      const afterKcal = Number((await v.page.locator('#total-kcal').textContent()).replace(/\./g, ''));
+      expect(afterKcal === beforeKcal + 98, `adding 100g banana prata changed kcal from ${beforeKcal} to ${afterKcal}`);
+      await v.page.locator('#conv-food').selectOption('frango-peito');
+      await v.page.locator('#conv-grams').fill('100');
+      const convText = await v.page.locator('#conv-output').innerText();
+      expect(convText.includes('100 g cru') && convText.includes('67 g grelhado'), `raw/cooked converter output: ${convText}`);
+      await v.page.locator('#copy-plate').click();
+      await v.page.locator('#copy-status', { hasText: 'Resumo copiado!' }).waitFor({ timeout: 2000 });
+    }
+    expect(errors.length === 0, `errors: ${errors.join('; ')}`);
+    expect(v.leaks.length === 0, `requests left localhost: ${v.leaks.join(', ')}`);
+    await v.close();
+  }
+});
+
+await check('1RM + RIR + Anilhas matches Kilo Epley formula and renders SVG barbell plates for a 12 kg bar', async () => {
+  for (const colorScheme of ['light', 'dark']) {
+    const v = await visitor({ colorScheme, viewport: { width: 390, height: 844 } });
+    const errors = [];
+    v.page.on('pageerror', e => errors.push(e.message));
+    v.page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    await v.page.goto(base + '/ferramentas/1rm-rir-anilhas/');
+    const wide = await v.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(wide <= 0, `1rm-rir-anilhas (${colorScheme}) scrolls sideways by ${wide}px`);
+    if (colorScheme === 'light') {
+      // Default: 80 kg x 8 @ RIR 2 -> n = 10 -> 80 * (30 + 10) / 30 = 106.7 kg
+      expect((await v.page.locator('#out-1rm').textContent()).trim() === '106,7', `default 1RM was ${await v.page.locator('#out-1rm').textContent()}`);
+      await v.page.locator('#lift-weight').fill('72');
+      await v.page.locator('#lift-reps').fill('5');
+      await v.page.locator('#rir-buttons [data-rir="1"]').click();
+      await v.page.locator('#bar-type').selectOption('12');
+      // 72 kg on a 12 kg bar = 30 kg per side = 1x25 + 1x5 kg
+      const svgText = await v.page.locator('#barbell-svg').textContent();
+      const sideLabel = await v.page.locator('#plate-per-side-label').textContent();
+      expect(svgText.includes('Barra 12 kg') && sideLabel.includes('1×25 kg + 1×5 kg'), `12 kg bar plate map: ${svgText} / ${sideLabel}`);
+      // Click a RIR table cell to load onto the barbell
+      await v.page.locator('.rir-cell[data-reps="5"][data-rir="0"]').click();
+      expect(await v.page.locator('.rir-cell[data-reps="5"][data-rir="0"]').evaluate(el => el.classList.contains('is-loaded')), 'clicked RIR cell did not activate');
+    }
+    expect(errors.length === 0, `errors: ${errors.join('; ')}`);
+    expect(v.leaks.length === 0, `requests left localhost: ${v.leaks.join(', ')}`);
+    await v.close();
+  }
+});
+
+await check('Imposto dos 2 Apps calculates verified Dec 2026 BR App Store totals for 1 and 3 years', async () => {
+  for (const colorScheme of ['light', 'dark']) {
+    const v = await visitor({ colorScheme, viewport: { width: 390, height: 844 } });
+    const errors = [];
+    v.page.on('pageerror', e => errors.push(e.message));
+    v.page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    await v.page.goto(base + '/ferramentas/imposto-dois-apps/');
+    const wide = await v.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(wide <= 0, `imposto-dois-apps (${colorScheme}) scrolls sideways by ${wide}px`);
+    if (colorScheme === 'light') {
+      const bodyText = await v.page.locator('main').innerText();
+      expect(bodyText.includes('Preços públicos App Store Brasil, dez/2026'), 'missing verified pricing date note');
+      // Default: MyFitnessPal (329.90) + Hevy (99.90) = 429.80 / 1289.40
+      expect((await v.page.locator('#out-year').textContent()).includes('429,80'), `default year ${await v.page.locator('#out-year').textContent()}`);
+      expect((await v.page.locator('#out-three').textContent()).includes('1.289,40'), `default 3yr ${await v.page.locator('#out-three').textContent()}`);
+      // Switch to MacroFactor (399.90) + Liftoff Pro (199.90) = 599.80 / 1799.40
+      await v.page.locator('input[name="diet"][value="macrofactor"]').check();
+      await v.page.locator('input[name="workout"][value="liftoff"]').check();
+      expect((await v.page.locator('#out-year').textContent()).includes('599,80'), `MF+Liftoff year ${await v.page.locator('#out-year').textContent()}`);
+      expect((await v.page.locator('#out-three').textContent()).includes('1.799,40'), `MF+Liftoff 3yr ${await v.page.locator('#out-three').textContent()}`);
+      await v.page.locator('#copy-tax').click();
+      await v.page.locator('#copy-tax-status', { hasText: 'Comparativo copiado!' }).waitFor({ timeout: 2000 });
+    }
+    expect(errors.length === 0, `errors: ${errors.join('; ')}`);
+    expect(v.leaks.length === 0, `requests left localhost: ${v.leaks.join(', ')}`);
+    await v.close();
+  }
 });
 
 await check('the leave and privacy pages still load', async () => {

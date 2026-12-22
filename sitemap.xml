@@ -924,4 +924,10 @@
   <url><loc>https://kiloapp.com.br/exercicios/caminhada-inclinada-na-esteira/</loc></url>
   <url><loc>https://kiloapp.com.br/exercicios/levantamento-turco/</loc></url>
   <!-- /exercicios -->
+  <!-- ferramentas: written by tools/build-pages.mjs -->
+  <url><loc>https://kiloapp.com.br/ferramentas/</loc></url>
+  <url><loc>https://kiloapp.com.br/ferramentas/montador-taco/</loc></url>
+  <url><loc>https://kiloapp.com.br/ferramentas/1rm-rir-anilhas/</loc></url>
+  <url><loc>https://kiloapp.com.br/ferramentas/imposto-dois-apps/</loc></url>
+  <!-- /ferramentas -->
 </urlset>
