@@ -101,7 +101,9 @@ html.bar-up { scroll-padding-bottom: 96px; }
 
 /* The waitlist form, used in the hero and the closing block. */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-.join-box { background: var(--card); border-radius: var(--radius); padding: 12px 14px; max-width: 480px; }
+.join-box { background: var(--card); border-radius: var(--radius); padding: 12px 14px; max-width: 480px; scroll-margin-top: 20px; transition: box-shadow 0.35s ease; }
+.join-box.is-targeted { box-shadow: 0 0 0 3px var(--accent), var(--shadow); }
+@media (prefers-reduced-motion: reduce) { .join-box { transition: none; } }
 @media (min-width: 900px) { .join-box { padding: 22px; } }
 .join-box > form > label { display: block; font-weight: 700; margin-bottom: 5px; }
 .join-box input[type=email] { width: 100%; font: inherit; font-size: 17px; padding: 10px 12px; border: 1px solid var(--field); border-radius: 12px; background: var(--bg); color: var(--text); }

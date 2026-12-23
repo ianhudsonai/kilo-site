@@ -518,6 +518,26 @@
   }
 
   apply();
+
+  // Smoothly land and focus the hero waitlist form when arriving via /#lista or /#waitlist from a calculator/tool CTA.
+  var targetTimer = 0;
+  function focusWaitlistFromHash() {
+    var h = (location.hash || '').toLowerCase();
+    if ((h !== '#lista' && h !== '#waitlist') || joined) return;
+    var emailInput = heroBox && heroBox.querySelector('input[type=email]');
+    if (!heroBox || !emailInput) return;
+    heroBox.classList.add('is-targeted');
+    clearTimeout(targetTimer);
+    targetTimer = setTimeout(function () { heroBox.classList.remove('is-targeted'); }, 2200);
+    setTimeout(function () {
+      if (joined) return;
+      heroBox.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+      emailInput.focus({ preventScroll: true });
+    }, 0);
+  }
+  if (document.readyState === 'complete') focusWaitlistFromHash();
+  else window.addEventListener('load', focusWaitlistFromHash, { once: true });
+  window.addEventListener('hashchange', focusWaitlistFromHash);
   function playTurn(box) {
     var canvas = document.createElement('canvas');
     var gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
