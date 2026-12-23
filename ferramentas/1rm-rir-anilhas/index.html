@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<meta name="color-scheme" content="light dark">
+<title>Calculadora de 1RM, RIR e Mapa de Anilhas · Kilo</title>
+<meta name="description" content="Calcule seu 1RM estimado, veja a tabela de cargas por repetições e RIR (0 a 4) e monte o mapa visual de anilhas para barra olímpica, 12 kg, 10 kg ou barra W.">
+<link rel="canonical" href="https://kiloapp.com.br/ferramentas/1rm-rir-anilhas/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kilo">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://kiloapp.com.br/ferramentas/1rm-rir-anilhas/">
+<meta property="og:title" content="Calculadora de 1RM, RIR e Mapa de Anilhas · Kilo">
+<meta property="og:description" content="Calcule seu 1RM estimado, veja a tabela de cargas por repetições e RIR (0 a 4) e monte o mapa visual de anilhas para barra olímpica, 12 kg, 10 kg ou barra W.">
+<meta property="og:image" content="https://kiloapp.com.br/assets/img/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="O app de treino e dieta que aprende com você: o Kilo no iPhone, ao lado do gorila do Kilo">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Calculadora de 1RM, RIR e Mapa Visual de Anilhas — Kilo",
+  "url": "https://kiloapp.com.br/ferramentas/1rm-rir-anilhas/",
+  "description": "Calculadora de 1RM estimado (fórmula Epley com RIR igual à do app Kilo), tabela de cargas por repetições e RIR (0 a 4) e mapa visual de anilhas para barras de academia brasileira.",
+  "applicationCategory": "HealthApplication",
+  "operatingSystem": "All",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "BRL"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "Ian Hudson Vieira"
+  }
+}
+</script>
+<link rel="stylesheet" href="/assets/pages.css">
+<link rel="stylesheet" href="/assets/ferramentas.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true">K</span>Kilo</a>
+    <a class="head-cta" href="/?origem=seo-1rm">Entrar na lista</a>
+  </header>
+  <nav class="crumbs" aria-label="Você está em">
+    <ol>
+      <li><a href="/">Kilo</a></li>
+      <li><a href="/ferramentas/">Ferramentas</a></li>
+      <li><span aria-current="page">1RM, RIR e anilhas</span></li>
+    </ol>
+  </nav>
+  <main>
+    <h1>Calculadora de 1RM, RIR e mapa de anilhas</h1>
+    <p class="sub">Informe uma série recente para estimar seu 1RM pela mesma fórmula Epley com RIR do Kilo, consultar a tabela de cargas por repetições e RIR (0 a 4) e ver exatamente quais anilhas colocar de cada lado da barra.</p>
+
+    <noscript><p class="facts">Esta ferramenta precisa de JavaScript ligado no navegador para calcular o 1RM e desenhar as anilhas.</p></noscript>
+
+    <!-- Inputs -->
+    <section class="panel" aria-labelledby="inputs-title">
+      <div class="panel-head">
+        <h2 id="inputs-title">Sua série de referência</h2>
+        <div class="seg" role="group" aria-label="Unidade de peso">
+          <button type="button" class="seg-btn" id="unit-kg" aria-pressed="true">kg</button>
+          <button type="button" class="seg-btn" id="unit-lb" aria-pressed="false">lb</button>
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="lift-weight">Carga total (<span id="weight-unit-label">kg</span>)</label>
+          <input type="number" id="lift-weight" value="80" min="1" max="1000" step="0.5" inputmode="decimal">
+          <span class="sub-hint">Barra + anilhas dos dois lados.</span>
+        </div>
+        <div class="field">
+          <label for="lift-reps">Repetições feitas (1 a 15)</label>
+          <input type="number" id="lift-reps" value="8" min="1" max="15" step="1" inputmode="numeric">
+          <span class="sub-hint">Quantas reps limpas você completou.</span>
+        </div>
+        <div class="field">
+          <label for="bar-type">Barra da academia</label>
+          <select id="bar-type">
+            <option value="20">Olímpica (20 kg)</option>
+            <option value="12">Média de academia (12 kg)</option>
+            <option value="10">Padrão / curta (10 kg)</option>
+            <option value="8">Barra W / rosca (8 kg)</option>
+          </select>
+          <span class="sub-hint">Peso da barra vazia em kg.</span>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:0">
+        <label id="rir-group-label">RIR atual (quantas reps ainda sobraram na reserva)</label>
+        <div class="seg" role="group" aria-labelledby="rir-group-label" id="rir-buttons">
+          <button type="button" class="seg-btn" data-rir="0" aria-pressed="false">RIR 0 (falha)</button>
+          <button type="button" class="seg-btn" data-rir="1" aria-pressed="false">RIR 1</button>
+          <button type="button" class="seg-btn" data-rir="2" aria-pressed="true">RIR 2</button>
+          <button type="button" class="seg-btn" data-rir="3" aria-pressed="false">RIR 3</button>
+          <button type="button" class="seg-btn" data-rir="4" aria-pressed="false">RIR 4</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1RM Result -->
+    <section class="panel" aria-labelledby="rm-title">
+      <div class="regua-bar" aria-hidden="true"></div>
+      <div class="rm-hero">
+        <div>
+          <h2 id="rm-title">1RM estimado (fórmula do Kilo)</h2>
+          <p class="kcal"><strong id="out-1rm">106,7</strong> <span id="out-1rm-unit">kg</span></p>
+        </div>
+        <div class="rm-sub-stats">
+          <span>Reps efetivas: <strong id="out-eff">10</strong></span>
+          <span>Referência Brzycki: <strong id="out-brzycki">106,7 kg</strong></span>
+        </div>
+      </div>
+      <p class="hint" style="margin:6px 0 0">Estimativa educacional pela fórmula Epley com RIR usada no app Kilo: carga × (30 + reps + RIR) ÷ 30 (para 1 rep efetiva, a própria carga). Não é um máximo testado.</p>
+    </section>
+
+    <!-- Visual Barbell Plate Loader -->
+    <section class="panel" aria-labelledby="plates-title">
+      <div class="panel-head">
+        <h2 id="plates-title">Mapa visual de anilhas</h2>
+        <div class="chip-row" style="margin:0" role="group" aria-label="Atalhos de carga para montar na barra">
+          <button type="button" class="chip" data-load="working" aria-pressed="true">Carga atual</button>
+          <button type="button" class="chip" data-load="90" aria-pressed="false">90% 1RM</button>
+          <button type="button" class="chip" data-load="80" aria-pressed="false">80% 1RM</button>
+          <button type="button" class="chip" data-load="70" aria-pressed="false">70% 1RM</button>
+        </div>
+      </div>
+
+      <div class="plate-summary">
+        <strong id="plate-total-label">Total na barra: 80 kg</strong>
+        <span id="plate-per-side-label">Por lado: 1×20 + 1×10 kg</span>
+      </div>
+      <p class="hint" id="plate-note" style="margin:0 0 8px">Toque em qualquer célula da tabela de RIR abaixo para montar aquela carga direto na barra.</p>
+
+      <div class="barbell-stage">
+        <svg id="barbell-svg" class="barbell-svg" viewBox="0 0 720 160" role="img" aria-label="Desenho da barra com as anilhas de cada lado"></svg>
+      </div>
+
+      <div class="field" style="margin:0">
+        <label id="avail-label">Anilhas disponíveis na sua academia (kg)</label>
+        <div class="plate-pills" role="group" aria-labelledby="avail-label" id="plate-checks">
+          <label class="plate-toggle"><input type="checkbox" value="25" checked> 25 kg</label>
+          <label class="plate-toggle"><input type="checkbox" value="20" checked> 20 kg</label>
+          <label class="plate-toggle"><input type="checkbox" value="15" checked> 15 kg</label>
+          <label class="plate-toggle"><input type="checkbox" value="10" checked> 10 kg</label>
+          <label class="plate-toggle"><input type="checkbox" value="5" checked> 5 kg</label>
+          <label class="plate-toggle"><input type="checkbox" value="2.5" checked> 2,5 kg</label>
+          <label class="plate-toggle"><input type="checkbox" value="2" checked> 2 kg</label>
+          <label class="plate-toggle"><input type="checkbox" value="1.25" checked> 1,25 kg</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reps x RIR Table -->
+    <section class="panel" aria-labelledby="table-title">
+      <h2 id="table-title">Tabela de cargas por repetições × RIR</h2>
+      <p class="panel-lead">Toque em qualquer valor para visualizar as anilhas exatas na barra acima.</p>
+      <div class="table-scroll">
+        <table class="rir-table" aria-label="Cargas sugeridas por repetições e RIR">
+          <thead>
+            <tr>
+              <th scope="col">Reps</th>
+              <th scope="col">RIR 0 (falha)</th>
+              <th scope="col">RIR 1</th>
+              <th scope="col">RIR 2</th>
+              <th scope="col">RIR 3</th>
+              <th scope="col">RIR 4</th>
+            </tr>
+          </thead>
+          <tbody id="rir-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="join-card" aria-labelledby="join-title">
+      <img class="join-gorilla" src="/assets/img/gorila.webp" width="204" height="360" alt="" loading="lazy" decoding="async">
+      <h2 id="join-title">No Kilo, a carga da próxima série já vem calculada</h2>
+      <p>Registre carga, repetições e RIR com um toque. O Kilo acompanha seu 1RM estimado por exercício, marca recordes e sugere a carga da próxima sessão — sem internet.</p>
+      <a class="cta" href="/?origem=seo-1rm">Entrar na lista de espera</a>
+      <p class="small">Grátis, sem anúncios. Primeiro no iPhone.</p>
+    </section>
+
+    <section class="more" aria-labelledby="next-tools">
+      <h2 id="next-tools">Outras ferramentas grátis</h2>
+      <ul class="list">
+        <li><a href="/ferramentas/montador-taco/"><b>Montador de prato TACO + cru ↔ cozido</b><span>Tabela TACO</span></a></li>
+        <li><a href="/ferramentas/imposto-dois-apps/"><b>Calculadora “Imposto dos 2 Apps”</b><span>Economia</span></a></li>
+        <li><a href="/exercicios/"><b>Como fazer os exercícios da academia</b><span>294 exercícios</span></a></li>
+      </ul>
+    </section>
+  </main>
+  <footer>
+    <a href="/">Página inicial do Kilo</a>
+    <a href="/ferramentas/">Ferramentas de academia</a>
+    <a href="/alimentos/">Calorias dos alimentos</a>
+    <a href="/exercicios/">Como fazer os exercícios</a>
+    <a href="/calculadora/">Calculadora de calorias</a>
+    <a href="mailto:contato@kiloapp.com.br">contato@kiloapp.com.br</a>
+    <p class="note">Calculadora estritamente educacional. Não substitui prescrição nem supervisão de um profissional de educação física (CREF). Sempre aqueça, use travas na barra e respeite seus limites.</p>
+  </footer>
+</div>
+<script src="/assets/tool-1rm-plates.js"></script>
+</body>
+</html>

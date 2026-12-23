@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<meta name="color-scheme" content="light dark">
+<title>Calculadora: Imposto dos 2 Apps (Treino + Dieta) · Kilo</title>
+<meta name="description" content="Quanto custa pagar um app de dieta e outro de treino no Brasil? Compare preços reais da App Store Brasil (dez/2026) em 1 e 3 anos contra o Kilo grátis na v1.">
+<link rel="canonical" href="https://kiloapp.com.br/ferramentas/imposto-dois-apps/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kilo">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://kiloapp.com.br/ferramentas/imposto-dois-apps/">
+<meta property="og:title" content="Calculadora: Imposto dos 2 Apps (Treino + Dieta) · Kilo">
+<meta property="og:description" content="Quanto custa pagar um app de dieta e outro de treino no Brasil? Compare preços reais da App Store Brasil (dez/2026) em 1 e 3 anos contra o Kilo grátis na v1.">
+<meta property="og:image" content="https://kiloapp.com.br/assets/img/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="O app de treino e dieta que aprende com você: o Kilo no iPhone, ao lado do gorila do Kilo">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Calculadora Imposto dos 2 Apps (Treino + Dieta no Brasil) — Kilo",
+  "url": "https://kiloapp.com.br/ferramentas/imposto-dois-apps/",
+  "description": "Calcule quanto custa manter uma assinatura anual de app de dieta e outra de app de treino no Brasil em 1 e 3 anos, usando preços públicos da App Store Brasil (dezembro de 2026).",
+  "applicationCategory": "HealthApplication",
+  "operatingSystem": "All",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "BRL"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "Ian Hudson Vieira"
+  }
+}
+</script>
+<link rel="stylesheet" href="/assets/pages.css">
+<link rel="stylesheet" href="/assets/ferramentas.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true">K</span>Kilo</a>
+    <a class="head-cta" href="/?origem=seo-imposto">Entrar na lista</a>
+  </header>
+  <nav class="crumbs" aria-label="Você está em">
+    <ol>
+      <li><a href="/">Kilo</a></li>
+      <li><a href="/ferramentas/">Ferramentas</a></li>
+      <li><span aria-current="page">Imposto dos 2 apps</span></li>
+    </ol>
+  </nav>
+  <main>
+    <h1>Calculadora “Imposto dos 2 Apps”</h1>
+    <p class="sub">Quem treina musculação sério no Brasil costuma pagar duas assinaturas separadas — uma para dieta e outra para treino — e ainda ficar sem Tabela TACO nativa. Escolha os apps abaixo e veja a conta em 1 e 3 anos.</p>
+
+    <noscript><p class="facts">Esta ferramenta precisa de JavaScript ligado no navegador para somar os planos selecionados.</p></noscript>
+
+    <!-- Pickers -->
+    <section class="panel" aria-labelledby="pickers-title">
+      <h2 id="pickers-title">Quais apps você usa (ou pensa em assinar)?</h2>
+      <p class="panel-lead">Planos anuais de tabela — <strong>Preços públicos App Store Brasil, dez/2026</strong>.</p>
+
+      <div class="app-picker-grid">
+        <fieldset style="border:0;padding:0;margin:0;min-width:0">
+          <legend style="font-weight:800;font-family:var(--display);margin:0 0 10px">1. App de dieta e calorias</legend>
+          <div class="app-list" id="diet-list"></div>
+        </fieldset>
+
+        <fieldset style="border:0;padding:0;margin:0;min-width:0">
+          <legend style="font-weight:800;font-family:var(--display);margin:0 0 10px">2. App de treino e cargas</legend>
+          <div class="app-list" id="workout-list"></div>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Result Dashboard -->
+    <section class="panel" aria-labelledby="result-title">
+      <div class="regua-bar" aria-hidden="true"></div>
+      <div class="panel-head">
+        <h2 id="result-title">A conta dos 2 apps no Brasil</h2>
+        <div class="action-row" style="margin:0">
+          <button type="button" class="btn btn-ghost" id="copy-tax">Copiar comparativo</button>
+          <span class="copy-feedback" id="copy-tax-status" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="tax-summary">
+        <div class="tax-tile">
+          <p class="kicker">Você paga em 1 ano</p>
+          <p class="money" id="out-year">R$ 429,80</p>
+          <p class="sub-line" id="out-month">Equivale a R$ 35,82 / mês</p>
+        </div>
+        <div class="tax-tile">
+          <p class="kicker">Em 3 anos nos 2 apps</p>
+          <p class="money" id="out-three">R$ 1.289,40</p>
+          <p class="sub-line" id="out-combo">MyFitnessPal Premium + Hevy Pro</p>
+        </div>
+        <div class="tax-tile kilo-win">
+          <p class="kicker">Kilo v1.0 (no lançamento)</p>
+          <p class="money">R$ 0,00</p>
+          <p class="sub-line">Grátis e sem anúncios na v1.0</p>
+        </div>
+      </div>
+
+      <div class="cost-bars" aria-label="Comparação visual de custo em 3 anos">
+        <div class="cost-bar-row">
+          <div class="cost-bar-label">
+            <span id="bar-apps-label">Seus 2 apps em 3 anos</span>
+            <strong id="bar-apps-val">R$ 1.289,40</strong>
+          </div>
+          <div class="cost-bar-track"><div class="cost-bar-fill" id="bar-apps-fill" style="width:100%"></div></div>
+        </div>
+        <div class="cost-bar-row">
+          <div class="cost-bar-label">
+            <span>Kilo v1.0 (treino + Tabela TACO offline)</span>
+            <strong>R$ 0,00</strong>
+          </div>
+          <div class="cost-bar-track"><div class="cost-bar-fill kilo" style="width:2%"></div></div>
+        </div>
+      </div>
+
+      <p class="conv-note" id="out-verdict"></p>
+    </section>
+
+    <!-- Verified Sources Table -->
+    <section class="panel" aria-labelledby="sources-title">
+      <h2 id="sources-title">Tabela de fontes — Preços públicos App Store Brasil, dez/2026</h2>
+      <p class="panel-lead">Todos os valores abaixo são os planos anuais de tabela publicados nas páginas oficiais da App Store Brasil em dezembro de 2026. Promoções temporárias ou planos antigos podem variar — confira na loja antes de assinar.</p>
+      <div class="table-scroll">
+        <table class="source-table">
+          <thead>
+            <tr>
+              <th scope="col">App</th>
+              <th scope="col">Categoria</th>
+              <th scope="col">Anual (tabela)</th>
+              <th scope="col">Fonte oficial</th>
+            </tr>
+          </thead>
+          <tbody id="sources-tbody"></tbody>
+        </table>
+      </div>
+      <p class="source" style="margin:14px 0 0">Preços públicos conferidos em <time datetime="2026-12-16">dezembro de 2026</time> na App Store Brasil. Todas as marcas citadas pertencem a seus respectivos titulares. O Kilo ainda não foi lançado e não é afiliado, patrocinado nem endossado por nenhum desses aplicativos.</p>
+    </section>
+
+    <section class="join-card" aria-labelledby="join-title">
+      <img class="join-gorilla" src="/assets/img/gorila.webp" width="204" height="360" alt="" loading="lazy" decoding="async">
+      <h2 id="join-title">Um app só: treino de musculação + Tabela TACO</h2>
+      <p>O Kilo entra no lançamento 100% grátis e sem anúncios na v1.0, com busca de alimentos offline, carga e RIR por série e check-in semanal. Entre na lista para saber quando chegar ao iPhone.</p>
+      <a class="cta" href="/?origem=seo-imposto">Entrar na lista de espera</a>
+      <p class="small">Grátis, sem anúncios. Primeiro no iPhone.</p>
+    </section>
+
+    <section class="more" aria-labelledby="next-tools">
+      <h2 id="next-tools">Outras ferramentas grátis</h2>
+      <ul class="list">
+        <li><a href="/ferramentas/montador-taco/"><b>Montador de prato TACO + cru ↔ cozido</b><span>Tabela TACO</span></a></li>
+        <li><a href="/ferramentas/1rm-rir-anilhas/"><b>Calculadora de 1RM, RIR e Mapa de Anilhas</b><span>Força</span></a></li>
+        <li><a href="/comparar/myfitnesspal/"><b>MyFitnessPal ou Kilo: comparação detalhada</b><span>Lado a lado</span></a></li>
+      </ul>
+    </section>
+  </main>
+  <footer>
+    <a href="/">Página inicial do Kilo</a>
+    <a href="/ferramentas/">Ferramentas de academia</a>
+    <a href="/alimentos/">Calorias dos alimentos</a>
+    <a href="/exercicios/">Como fazer os exercícios</a>
+    <a href="/calculadora/">Calculadora de calorias</a>
+    <a href="mailto:contato@kiloapp.com.br">contato@kiloapp.com.br</a>
+    <p class="note">Comparativo informativo com preços públicos da App Store Brasil em dezembro de 2026. O Kilo é uma ferramenta de registro e não substitui orientação médica, nutricional ou de educação física.</p>
+  </footer>
+</div>
+<script src="/assets/tool-dual-app-tax.js"></script>
+</body>
+</html>
