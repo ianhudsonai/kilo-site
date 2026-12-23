@@ -37,12 +37,24 @@ const nearest = (list, item) => {
 
 // ---- Shared parts of every page ----
 
-function head({ title, description, url, tag }) {
+function head({ title, description, url, tag, breadcrumb }) {
+  const ld = breadcrumb ? `\n<script type="application/ld+json">${JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, href], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      ...(href ? { item: `${SITE}${href}` } : { item: `${SITE}${url}` }),
+    })),
+  }).replace(/</g, '\\u003c')}</script>` : '';
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <meta name="color-scheme" content="light dark">
 <title>${escape(title)}</title>
 <meta name="description" content="${escape(description)}">
@@ -57,7 +69,7 @@ function head({ title, description, url, tag }) {
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="O app de treino e dieta que aprende com você: o Kilo no iPhone, ao lado do gorila do Kilo">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:card" content="summary_large_image">${ld}
 <link rel="stylesheet" href="/assets/pages.css">
 </head>
 <body>
@@ -153,8 +165,9 @@ function foodPage(food) {
   const related = nearest(category.foods, food);
   const na = food.notApplicable ?? [];
   const naNote = na.length ? `    <p class="na">A TACO marca ${na.map(k => NA_WORDS[k]).join(na.length > 2 ? ', ' : ' e ').replace(/, ([^,]*)$/, ' e $1')} deste alimento como “não se aplica”; aqui ${na.length > 1 ? 'aparecem' : 'aparece'} como 0, como no app.</p>\n` : '';
-  return head({ title, description, url: food.url, tag: 'seo-food' })
-    + crumbs([['Kilo', '/'], ['Alimentos', `/${FOODS}/`], [category.name, `/${FOODS}/#${category.slug}`]])
+  const crumbItems = [['Kilo', '/'], ['Alimentos', `/${FOODS}/`], [category.name, `/${FOODS}/#${category.slug}`]];
+  return head({ title, description, url: food.url, tag: 'seo-food', breadcrumb: [...crumbItems, [p, food.url]] })
+    + crumbs(crumbItems)
     + `  <main>
   <h1>${escape(p)}</h1>
   <p class="sub">Calorias e macronutrientes em 100 g, pela Tabela TACO (nome na tabela: “${escape(unmarked(food.name))}”).</p>
@@ -177,13 +190,15 @@ ${foodCard(`No Kilo, você busca “${escape(p.toLowerCase())}”, escolhe quant
 
 function foodIndex() {
   const groups = [...categories.values()].filter(c => c.foods.length);
+  const crumbItems = [['Kilo', '/'], ['Alimentos', null]];
   return head({
     title: 'Calorias dos alimentos: Tabela TACO completa · Kilo',
     description: `Calorias, proteína, carboidrato e gordura em 100 g dos ${foods.length} alimentos da Tabela TACO (NEPA–UNICAMP), por categoria: arroz, feijão, frutas, carnes e mais.`,
     url: `/${FOODS}/`,
     tag: 'seo-food',
+    breadcrumb: crumbItems,
   })
-    + crumbs([['Kilo', '/'], ['Alimentos', null]])
+    + crumbs(crumbItems)
     + `  <main>
   <h1>Calorias dos alimentos</h1>
   <p class="sub">Os ${foods.length} alimentos da Tabela TACO, com calorias, proteína, carboidrato e gordura em 100 g. Toque em um alimento para ver tudo.</p>
@@ -250,8 +265,9 @@ function exercisePage(exercise) {
   const description = tipped.length <= 160 ? tipped
     : `Como fazer ${n}${group.forWhat ? `, exercício para ${group.forWhat}` : ''}: uma dica curta de execução e exercícios parecidos.`;
   const english = englishName(exercise);
-  return head({ title, description, url: exercise.url, tag: 'seo-exercise' })
-    + crumbs([['Kilo', '/'], ['Exercícios', `/${EXERCISES}/`], [group.label, `/${EXERCISES}/#${group.slug}`]])
+  const crumbItems = [['Kilo', '/'], ['Exercícios', `/${EXERCISES}/`], [group.label, `/${EXERCISES}/#${group.slug}`]];
+  return head({ title, description, url: exercise.url, tag: 'seo-exercise', breadcrumb: [...crumbItems, [n, exercise.url]] })
+    + crumbs(crumbItems)
     + `  <main>
   <h1>${escape(n)}</h1>
   <p class="sub">Grupo muscular: <span data-muscle>${escape(group.label)}</span>.${english ? ` Em inglês: <span lang="en">${escape(english)}</span>.` : ''}${exercise.unilateral ? ' Feito um lado de cada vez.' : ''}</p>
@@ -272,13 +288,15 @@ ${exerciseCard('Este exercício já está no app, com esta dica.')}
 
 function exerciseIndex() {
   const groups = [...muscles.values()].filter(g => g.exercises.length);
+  const crumbItems = [['Kilo', '/'], ['Exercícios', null]];
   return head({
     title: 'Como fazer os exercícios da academia · Kilo',
     description: `Como fazer ${exercises.length} exercícios de academia, por grupo muscular: peito, costas, ombros, braços, pernas, glúteos, abdômen e cardio, cada um com uma dica curta.`,
     url: `/${EXERCISES}/`,
     tag: 'seo-exercise',
+    breadcrumb: crumbItems,
   })
-    + crumbs([['Kilo', '/'], ['Exercícios', null]])
+    + crumbs(crumbItems)
     + `  <main>
   <h1>Como fazer os exercícios</h1>
   <p class="sub">Os ${exercises.length} exercícios que vêm no Kilo, por grupo muscular, cada um com uma dica curta de execução. Toque em um exercício para ver a dica.</p>

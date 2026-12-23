@@ -1010,8 +1010,8 @@ await check('the calculator shows the target and the app\'s warnings, and nothin
   expect(v.page.url() === base + '/calculadora/', `the address changed to ${v.page.url()}`);
   expect(v.leaks.length === 0 && v.sent.length === 0, `requests left the site: ${v.leaks.join(', ')}`);
   expect(await v.page.locator('#calc input:not([type=radio])[name]').count() === 0, 'a number box has a name, so a form submit could carry it');
-  // The box opens the waitlist tagged seo-calc.
-  expect(await v.page.locator('[data-join-link]').getAttribute('href') === '/?origem=seo-calc', 'join link tag');
+  // The box opens the waitlist tagged seo-calc and jumps to #lista.
+  expect(await v.page.locator('[data-join-link]').getAttribute('href') === '/?origem=seo-calc#lista', 'join link tag');
   await v.close();
 });
 
@@ -1034,7 +1034,7 @@ await check('the calculator speaks Portuguese and English, with its own address 
   expect(untranslated.length === 0, `same words in both languages: ${untranslated.join(', ')}`);
   // The result redraws in English, and the waitlist link keeps the language.
   expect((await v.page.locator('#result .pace').textContent()) === CALC_TEXT.en.paceGain, 'the result stays in Portuguese');
-  expect(await v.page.locator('[data-join-link]').getAttribute('href') === '/?origem=seo-calc&lang=en', 'English join link');
+  expect(await v.page.locator('[data-join-link]').getAttribute('href') === '/?origem=seo-calc&lang=en#lista', 'English join link');
   expect(v.page.url() === base + '/calculadora/?lang=en', `address ${v.page.url()}`);
   await v.close();
   const html = fs.readFileSync(path.join(ROOT, 'calculadora/index.html'), 'utf8');
@@ -1314,7 +1314,8 @@ await check('the reading pages have a join button in the header, 44 px touch tar
     .filter(el => el.offsetParent && el.getBoundingClientRect().height < 43.5).map(el => `${el.textContent.trim().slice(0, 30)} ${Math.round(el.getBoundingClientRect().height)}px`));
   for (const [url, tag] of [['/alimentos/abacate-cru/', 'seo-food'], ['/alimentos/', 'seo-food'], ['/exercicios/agachamento-com-halteres/', 'seo-exercise'], ['/exercicios/', 'seo-exercise'], ['/comparar/myfitnesspal/', 'seo-compare'], ['/comparar/fatsecret/', 'seo-compare'], ['/calculadora/', 'seo-calc']]) {
     await v.page.goto(base + url);
-    expect((await v.page.locator('header .head-cta').getAttribute('href')) === `/?origem=${tag}`, `${url} header button tag`);
+    const wantHref = tag === 'seo-calc' ? '/?origem=seo-calc#lista' : `/?origem=${tag}`;
+    expect((await v.page.locator('header .head-cta').getAttribute('href')) === wantHref, `${url} header button tag`);
     const tooSmall = await small();
     expect(tooSmall.length === 0, `${url} has touch targets under 44 px: ${tooSmall.join(', ')}`);
     expect(await v.page.locator('.join-gorilla').getAttribute('alt') === '', `${url} gorilla should be decorative`);
@@ -1396,7 +1397,7 @@ await check('the /ferramentas/ hub and 3 tools have static canonicals, WebApplic
     expect(html.includes(`<link rel="canonical" href="${SITE}${url}">`), `${url} missing static canonical`);
     expect(!/name="robots"/.test(html), `${url} sets robots meta`);
     expect(sitemap.includes(`<loc>${SITE}${url}</loc>`), `sitemap.xml missing ${url}`);
-    expect(html.includes(`href="/?origem=${tag}"`), `${url} missing waitlist tag ${tag}`);
+    expect(html.includes(`href="/?origem=${tag}#lista"`), `${url} missing waitlist tag ${tag}`);
     const title = html.match(/<title>([^<]+)<\/title>/)?.[1] || '';
     const desc = html.match(/<meta name="description" content="([^"]+)">/)?.[1] || '';
     expect(title.length > 0 && title.length <= 60 && !titles.has(title), `${url} title invalid: ${title}`);
@@ -1503,6 +1504,133 @@ await check('Imposto dos 2 Apps calculates verified Dec 2026 BR App Store totals
     expect(v.leaks.length === 0, `requests left localhost: ${v.leaks.join(', ')}`);
     await v.close();
   }
+});
+
+await check('mobile 390px tool polish: selects span full width without truncation, scroll hints show, and table links stay 44 px tall', async () => {
+  for (const colorScheme of ['light', 'dark']) {
+    const v = await visitor({ colorScheme, viewport: { width: 390, height: 844 } });
+    // 1RM + RIR + Anilhas: Barra da academia select spans full width so "Média de academia (12 kg)" never truncates, and RIR scroll hint is visible.
+    await v.page.goto(base + '/ferramentas/1rm-rir-anilhas/');
+    await v.page.locator('#bar-type').selectOption('12');
+    const rmCheck = await v.page.evaluate(() => {
+      const sel = document.getElementById('bar-type');
+      const grid = sel.closest('.field-grid');
+      const sr = sel.getBoundingClientRect();
+      const gr = grid.getBoundingClientRect();
+      const cs = getComputedStyle(sel);
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const textW = ctx.measureText(sel.options[sel.selectedIndex].text).width;
+      const availW = sr.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 26;
+      const hint = document.querySelector('.scroll-hint');
+      const hintVisible = !!hint && getComputedStyle(hint).display !== 'none';
+      const wTop = document.getElementById('lift-weight').getBoundingClientRect().top;
+      const rTop = document.getElementById('lift-reps').getBoundingClientRect().top;
+      return {
+        fullWidth: Math.abs(sr.width - gr.width) <= 2,
+        fits: textW <= availW,
+        textW: Math.round(textW),
+        availW: Math.round(availW),
+        hintVisible,
+        alignedInputs: Math.abs(wTop - rTop) <= 2,
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+      };
+    });
+    expect(rmCheck.fullWidth && rmCheck.fits, `1rm #bar-type (${colorScheme}) truncated or narrow: ${JSON.stringify(rmCheck)}`);
+    expect(rmCheck.hintVisible && rmCheck.alignedInputs && rmCheck.overflow <= 0, `1rm mobile polish (${colorScheme}): ${JSON.stringify(rmCheck)}`);
+
+    // Montador TACO: converter food select spans full width so longest option never truncates.
+    await v.page.goto(base + '/ferramentas/montador-taco/');
+    const tacoCheck = await v.page.evaluate(() => {
+      const sel = document.getElementById('conv-food');
+      const grid = sel.closest('.field-grid');
+      const sr = sel.getBoundingClientRect();
+      const gr = grid.getBoundingClientRect();
+      const cs = getComputedStyle(sel);
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const maxTextW = Math.max(...[...sel.options].map(o => ctx.measureText(o.text).width));
+      const availW = sr.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 26;
+      return { fullWidth: Math.abs(sr.width - gr.width) <= 2, fits: maxTextW <= availW, maxTextW: Math.round(maxTextW), availW: Math.round(availW) };
+    });
+    expect(tacoCheck.fullWidth && tacoCheck.fits, `montador-taco #conv-food (${colorScheme}): ${JSON.stringify(tacoCheck)}`);
+
+    // Imposto dos 2 Apps: scroll hint shows, source links are >= 44px tall, and cost bar R$ values stay on one line.
+    await v.page.goto(base + '/ferramentas/imposto-dois-apps/');
+    const taxCheck = await v.page.evaluate(() => {
+      const hint = document.querySelector('.scroll-hint');
+      const linksOk = [...document.querySelectorAll('.source-table td a')].every(a => a.getBoundingClientRect().height >= 43.5);
+      const moneyLines = [...document.querySelectorAll('.cost-bar-label strong')].every(el => el.getBoundingClientRect().height <= 28);
+      return { hintVisible: !!hint && getComputedStyle(hint).display !== 'none', linksOk, moneyLines, overflow: document.documentElement.scrollWidth - window.innerWidth };
+    });
+    expect(taxCheck.hintVisible && taxCheck.linksOk && taxCheck.moneyLines && taxCheck.overflow <= 0, `imposto-dois-apps mobile polish (${colorScheme}): ${JSON.stringify(taxCheck)}`);
+    await v.close();
+  }
+});
+
+await check('clicking "Entrar na lista de espera" on every calculator lands on /#lista, focuses the email input and keeps the origem tag', async () => {
+  const routes = [
+    ['/ferramentas/', 'seo-tools'],
+    ['/ferramentas/montador-taco/', 'seo-taco-prato'],
+    ['/ferramentas/1rm-rir-anilhas/', 'seo-1rm'],
+    ['/ferramentas/imposto-dois-apps/', 'seo-imposto'],
+    ['/calculadora/', 'seo-calc'],
+  ];
+  for (const [url, tag] of routes) {
+    const v = await visitor();
+    await v.page.goto(base + url);
+    await v.page.getByRole('link', { name: 'Entrar na lista de espera' }).click();
+    await v.page.waitForURL(u => u.pathname === '/' && u.searchParams.get('origem') === tag && u.hash === '#lista', { timeout: 4000 })
+      .catch(() => { throw new Error(`${url} CTA landed on ${v.page.url()}`); });
+    await v.page.waitForFunction(() => document.activeElement && document.activeElement.id === 'email-top' && document.getElementById('lista')?.classList.contains('is-targeted'), null, { timeout: 4000 })
+      .catch(() => { throw new Error(`${url} CTA did not focus and highlight #lista`); });
+    await join(v.page, 'ana@exemplo.com');
+    await v.page.getByText('Pronto!').first().waitFor({ timeout: 4000 });
+    expect(v.sent.length === 1 && v.sent[0].p_origem === `${tag}-ios`, `${url} join sent ${JSON.stringify(v.sent)}`);
+    await v.close();
+  }
+  return `${routes.length} calculators`;
+});
+
+await check('all 9 page templates have favicon, canonical, complete OG metadata with HTTP 200 image, and valid JSON-LD without fake ratings', async () => {
+  const templates = [
+    '/', '/ferramentas/', '/ferramentas/montador-taco/', '/ferramentas/1rm-rir-anilhas/', '/ferramentas/imposto-dois-apps/',
+    '/calculadora/', '/alimentos/', '/alimentos/arroz-tipo-1-cozido/', '/exercicios/', '/exercicios/supino-reto-com-barra/', '/privacidade/',
+  ];
+  const v = await visitor();
+  const checkedImages = new Set();
+  for (const url of templates) {
+    await v.page.goto(base + url);
+    const meta = await v.page.evaluate(() => {
+      const m = k => document.querySelector(`meta[property="${k}"], meta[name="${k}"]`)?.getAttribute('content') || '';
+      const ldTexts = [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => s.textContent);
+      return {
+        canonical: document.querySelector('link[rel=canonical]')?.getAttribute('href') || '',
+        favicon: document.querySelector('link[rel=icon]')?.getAttribute('href') || '',
+        appleIcon: document.querySelector('link[rel="apple-touch-icon"]')?.getAttribute('href') || '',
+        ogTitle: m('og:title'), ogDesc: m('og:description'), ogImage: m('og:image'),
+        ogW: m('og:image:width'), ogH: m('og:image:height'), ogAlt: m('og:image:alt'),
+        twitter: m('twitter:card'), ldTexts,
+      };
+    });
+    expect(meta.canonical === SITE + url, `${url} canonical is ${meta.canonical}`);
+    expect(meta.favicon && meta.appleIcon, `${url} missing favicon or apple-touch-icon`);
+    expect(meta.ogTitle && meta.ogDesc && meta.ogImage && meta.ogW === '1200' && meta.ogH === '630' && meta.ogAlt && meta.twitter === 'summary_large_image', `${url} incomplete OG/Twitter metadata`);
+    expect(meta.ldTexts.length > 0, `${url} missing JSON-LD`);
+    for (const raw of meta.ldTexts) {
+      JSON.parse(raw);
+      expect(!raw.includes('aggregateRating') && !raw.includes('"review"'), `${url} has fake rating/review in JSON-LD`);
+    }
+    const imgPath = new URL(meta.ogImage).pathname;
+    if (!checkedImages.has(imgPath)) {
+      const res = await fetch(base + imgPath);
+      expect(res.status === 200, `og:image ${imgPath} returned HTTP ${res.status}`);
+      checkedImages.add(imgPath);
+    }
+  }
+  await v.close();
+  return `${templates.length} routes`;
 });
 
 await check('the leave and privacy pages still load', async () => {
